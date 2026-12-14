@@ -14,6 +14,7 @@
 #include <mach/mach.h>
 #include <mach/vm_map.h>
 #include <sys/sysctl.h>
+#include <dlfcn.h>
 
 #define T_MACHINE "iPhone15,3"
 #define T_MODEL   "D74AP"
@@ -129,11 +130,14 @@ static void rebind_image(const struct mach_header_64 *mh, intptr_t slide) {
 
 __attribute__((constructor))
 static void spoof_init(void) {
-    const void *self = (const void *)&_mh_execute_header;
+    Dl_info info;
+    const void *self = NULL;
+    if (dladdr((const void *)&spoof_init, &info)) self = info.dli_fbase;
     uint32_t n = _dyld_image_count();
     for (uint32_t i = 0; i < n; i++) {
         const struct mach_header *mh = _dyld_get_image_header(i);
-        if (mh == NULL || (const void *)mh == self) continue;
+        if (mh == NULL) continue;
+        if (self != NULL && (const void *)mh == self) continue;
         if (mh->magic != MH_MAGIC_64) continue;
         intptr_t slide = _dyld_get_image_vmaddr_slide(i);
         rebind_image((const struct mach_header_64 *)mh, slide);
