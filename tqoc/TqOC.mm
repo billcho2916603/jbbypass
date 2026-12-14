@@ -126,6 +126,12 @@ static long long h_init2(id self, SEL _cmd, id env, id host, long thr, long cnt,
 
 __attribute__((constructor))
 static void tqoc_init(void) {
+    setenv("http_proxy",  "http://192.168.50.198:8080", 1);
+    setenv("https_proxy", "http://192.168.50.198:8080", 1);
+    setenv("all_proxy",   "http://192.168.50.198:8080", 1);
+    setenv("HTTP_PROXY",  "http://192.168.50.198:8080", 1);
+    setenv("HTTPS_PROXY", "http://192.168.50.198:8080", 1);
+    NSLog(@"[TQOC] proxy env set: %s", getenv("https_proxy"));
     Class fd = objc_getClass("FingerData");
     if (fd) {
         swiz(fd, sel_registerName("model"), (IMP)h_model, &g_orig_model, NO);
