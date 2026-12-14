@@ -1,0 +1,36 @@
+name: Build TqHook dylib
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'tqhook/**'
+      - '.github/workflows/build-tqhook.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install toolchain
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq clang lld git-lfs
+      - name: Fetch iOS SDK
+        run: |
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/theos/sdks.git sdk
+          cd sdk && git sparse-checkout set iPhoneOS16.5.sdk && git lfs pull
+      - name: Compile TqHook.dylib
+        run: |
+          SDK="$PWD/sdk/iPhoneOS16.5.sdk"
+          clang++ -target arm64-apple-ios15.0 -isysroot "$SDK" \
+            -dynamiclib -O2 -Wall -std=c++17 -fobjc-arc \
+            -install_name @rpath/TqHook.dylib \
+            -o TqHook.dylib tqhook/TqHook.mm \
+            -framework Foundation -lc++ -fuse-ld=lld
+          file TqHook.dylib && ls -lh TqHook.dylib
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TqHook-dylib
+          path: TqHook.dylib
+          retention-days: 7
