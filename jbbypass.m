@@ -1,9 +1,4 @@
-// jbbypass.m v2 —— 全覆盖版
-// 1) ObjC: NSFileManager.fileExistsAtPath: / isWritableFileAtPath: / createFileAtPath:
-// 2) ObjC: NSString.writeToFile:atomically:encoding:error: / NSData.writeToFile:atomically:
-// 3) C: stat / lstat / access / fopen  (dyld interpose)
-// 4) C: fork  (dyld interpose)
-
+// jbbypass.m v3 —— 修复 C 层原函数获取（dlopen 而非 dlsym RTLD_NEXT）
 #import <objc/runtime.h>
 #import <objc/message.h>
 #import <objc/objc.h>
@@ -35,54 +30,15 @@ static int is_jb_path(const char *p) {
         if (strncmp(p, prefixes[i], n) == 0) return 1;
     }
     if (strstr(p, "jailbreak") || strstr(p, "libhooker") ||
-        strstr(p, "substrate")   || strstr(p, "injectme.plist") ||
-        strstr(p, "CydiaSubstrate")) return 1;
+        strstr(p, "substrate") || strstr(p, "CydiaSubstrate")) return 1;
     return 0;
 }
-
 static const char *path_cstr(id path) {
     if (!path) return NULL;
     return ((const char *(*)(id, SEL))objc_msgSend)(path, sel_registerName("UTF8String"));
 }
 
-/* ========== ObjC hooks ========== */
-static BOOL (*orig_fileExists)(id, SEL, id);
-static BOOL (*orig_isWritable)(id, SEL, id);
-static BOOL (*orig_createFile)(id, SEL, id, id, id);
-static BOOL (*orig_strWrite)(id, SEL, id, BOOL, unsigned long, id);
-static BOOL (*orig_dataWrite)(id, SEL, id, BOOL);
-
-static BOOL my_fileExists(id self, SEL _cmd, id path) {
-    if (is_jb_path(path_cstr(path))) return NO;
-    return orig_fileExists ? orig_fileExists(self, _cmd, path) : NO;
-}
-static BOOL my_isWritable(id self, SEL _cmd, id path) {
-    const char *p = path_cstr(path);
-    if (p && (strncmp(p, "/private/", 9) == 0 || strncmp(p, "/var/", 5) == 0 ||
-              strncmp(p, "/etc/", 5) == 0   || strncmp(p, "/usr/", 5) == 0)) {
-        return NO;
-    }
-    return orig_isWritable ? orig_isWritable(self, _cmd, path) : NO;
-}
-static BOOL my_createFile(id self, SEL _cmd, id path, id contents, id attrs) {
-    const char *p = path_cstr(path);
-    if (p && (strncmp(p, "/private/", 9) == 0 || strncmp(p, "/var/", 5) == 0)) return NO;
-    return orig_createFile ? orig_createFile(self, _cmd, path, contents, attrs) : NO;
-}
-static BOOL my_strWrite(id self, SEL _cmd, id path, BOOL atomically, unsigned long enc, id err) {
-    const char *p = path_cstr(path);
-    if (p && (strncmp(p, "/private/", 9) == 0 || strncmp(p, "/var/", 5) == 0 ||
-              strncmp(p, "/etc/", 5) == 0)) return NO;
-    return orig_strWrite ? orig_strWrite(self, _cmd, path, atomically, enc, err) : NO;
-}
-static BOOL my_dataWrite(id self, SEL _cmd, id path, BOOL atomically) {
-    const char *p = path_cstr(path);
-    if (p && (strncmp(p, "/private/", 9) == 0 || strncmp(p, "/var/", 5) == 0 ||
-              strncmp(p, "/etc/", 5) == 0)) return NO;
-    return orig_dataWrite ? orig_dataWrite(self, _cmd, path, atomically) : NO;
-}
-
-/* ========== C hooks ========== */
+/* ---------- C 层原函数：用 dlopen 直接抓 libkernel ---------- */
 typedef int (*stat_fn)(const char *, struct stat *);
 typedef int (*access_fn)(const char *, int);
 typedef FILE *(*fopen_fn)(const char *, const char *);
@@ -91,25 +47,42 @@ static stat_fn   real_stat;
 static stat_fn   real_lstat;
 static access_fn real_access;
 static fopen_fn  real_fopen;
+static int       real_ready = 0;
+
+static void ensure_real(void) {
+    if (real_ready) return;
+    real_ready = 1;
+    void *h = dlopen("/usr/lib/system/libsystem_kernel.dylib", RTLD_LAZY | RTLD_NOLOAD);
+    if (!h) h = dlopen("/usr/lib/system/libsystem_kernel.dylib", RTLD_LAZY);
+    if (!h) h = dlopen("/usr/lib/libSystem.B.dylib", RTLD_LAZY | RTLD_NOLOAD);
+    if (!h) h = dlopen("/usr/lib/libSystem.B.dylib", RTLD_LAZY);
+    if (!h) h = dlopen(NULL, RTLD_LAZY);
+    if (h) {
+        real_stat   = (stat_fn)dlsym(h, "stat");
+        real_lstat  = (stat_fn)dlsym(h, "lstat");
+        real_access = (access_fn)dlsym(h, "access");
+        real_fopen  = (fopen_fn)dlsym(h, "fopen");
+    }
+}
 
 static int my_stat(const char *path, struct stat *buf) {
+    ensure_real();
     if (is_jb_path(path)) return -1;
-    if (!real_stat) real_stat = (stat_fn)dlsym(RTLD_NEXT, "stat");
     return real_stat ? real_stat(path, buf) : -1;
 }
 static int my_lstat(const char *path, struct stat *buf) {
+    ensure_real();
     if (is_jb_path(path)) return -1;
-    if (!real_lstat) real_lstat = (stat_fn)dlsym(RTLD_NEXT, "lstat");
     return real_lstat ? real_lstat(path, buf) : -1;
 }
 static int my_access(const char *path, int mode) {
+    ensure_real();
     if (is_jb_path(path)) return -1;
-    if (!real_access) real_access = (access_fn)dlsym(RTLD_NEXT, "access");
     return real_access ? real_access(path, mode) : -1;
 }
 static FILE *my_fopen(const char *path, const char *mode) {
+    ensure_real();
     if (is_jb_path(path)) return NULL;
-    if (!real_fopen) real_fopen = (fopen_fn)dlsym(RTLD_NEXT, "fopen");
     return real_fopen ? real_fopen(path, mode) : NULL;
 }
 static pid_t my_fork(void) { return (pid_t)-1; }
@@ -125,9 +98,44 @@ __attribute__((used)) static struct {
     { (const void *)my_fork,   (const void *)fork   },
 };
 
-/* ========== 安装 ========== */
+/* ---------- ObjC hooks ---------- */
+static BOOL (*orig_fileExists)(id, SEL, id);
+static BOOL (*orig_isWritable)(id, SEL, id);
+static BOOL (*orig_createFile)(id, SEL, id, id, id);
+static BOOL (*orig_strWrite)(id, SEL, id, BOOL, unsigned long, id);
+static BOOL (*orig_dataWrite)(id, SEL, id, BOOL);
+
+static BOOL my_fileExists(id self, SEL _cmd, id path) {
+    if (is_jb_path(path_cstr(path))) return NO;
+    return orig_fileExists ? orig_fileExists(self, _cmd, path) : NO;
+}
+static BOOL my_isWritable(id self, SEL _cmd, id path) {
+    const char *p = path_cstr(path);
+    if (p && (strncmp(p, "/private/", 9) == 0 || strncmp(p, "/var/", 5) == 0 ||
+              strncmp(p, "/etc/", 5) == 0 || strncmp(p, "/usr/", 5) == 0)) return NO;
+    return orig_isWritable ? orig_isWritable(self, _cmd, path) : NO;
+}
+static BOOL my_createFile(id self, SEL _cmd, id path, id contents, id attrs) {
+    const char *p = path_cstr(path);
+    if (p && (strncmp(p, "/private/", 9) == 0 || strncmp(p, "/var/", 5) == 0)) return NO;
+    return orig_createFile ? orig_createFile(self, _cmd, path, contents, attrs) : NO;
+}
+static BOOL my_strWrite(id self, SEL _cmd, id path, BOOL atomic, unsigned long enc, id err) {
+    const char *p = path_cstr(path);
+    if (p && (strncmp(p, "/private/", 9) == 0 || strncmp(p, "/var/", 5) == 0 ||
+              strncmp(p, "/etc/", 5) == 0)) return NO;
+    return orig_strWrite ? orig_strWrite(self, _cmd, path, atomic, enc, err) : NO;
+}
+static BOOL my_dataWrite(id self, SEL _cmd, id path, BOOL atomic) {
+    const char *p = path_cstr(path);
+    if (p && (strncmp(p, "/private/", 9) == 0 || strncmp(p, "/var/", 5) == 0 ||
+              strncmp(p, "/etc/", 5) == 0)) return NO;
+    return orig_dataWrite ? orig_dataWrite(self, _cmd, path, atomic) : NO;
+}
+
 __attribute__((constructor))
 static void jbbypass_init(void) {
+    ensure_real();
     Class fm = objc_getClass("NSFileManager");
     if (fm) {
         Method m1 = class_getInstanceMethod(fm, sel_registerName("fileExistsAtPath:"));
