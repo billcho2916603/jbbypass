@@ -280,9 +280,9 @@ static void sniff_init(void) {
         Class conn = objc_getClass("NSURLConnection");
         if (conn) {
             Method mc1 = class_getClassMethod(conn, sel_registerName("sendAsynchronousRequest:queue:completionHandler:"));
-            if (mc1) { orig_connAsync = (void *)method_getMethodImplementation(mc1); method_setImplementation(mc1, (IMP)sniff_connAsync); }
+            if (mc1) { orig_connAsync = (void *)method_getImplementation(mc1); method_setImplementation(mc1, (IMP)sniff_connAsync); }
             Method mc2 = class_getClassMethod(conn, sel_registerName("connectionWithRequest:delegate:"));
-            if (mc2) { orig_connInit = (void *)method_getMethodImplementation(mc2); method_setImplementation(mc2, (IMP)sniff_connInit); }
+            if (mc2) { orig_connInit = (void *)method_getImplementation(mc2); method_setImplementation(mc2, (IMP)sniff_connInit); }
             NSLog(@"[SNIFF] NSURLConnection hooked");
         }
         NSLog(@"[SNIFF] NSURLSession hooked");
