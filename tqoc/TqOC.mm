@@ -25,6 +25,12 @@ static void logLong(NSString *tag, NSString *s) {
     }
 }
 
+
+static void logObj(NSString *tag, id obj) {
+    if (obj == nil) { NSLog(@"[Q] %@ (nil)", tag); return; }
+    if ([obj isKindOfClass:[NSString class]]) { logLong(tag, obj); }
+    else { logLong(tag, [obj description]); }
+}
 static NSString *call_str(id self, SEL _cmd, IMP imp) {
     return imp ? ((NSString *(*)(id, SEL))imp)(self, _cmd) : nil;
 }
@@ -124,6 +130,38 @@ static long long h_init2(id self, SEL _cmd, id env, id host, long thr, long cnt,
     return g_orig_init2 ? ((long long (*)(id, SEL, id, id, long, long, long, id))g_orig_init2)(self, _cmd, env, host, thr, cnt, timeout, cb2) : 0;
 }
 
+
+/* ---- JSON 钩子：NSJSONSerialization + TqDna 的 JSON 工具方法 ---- */
+static IMP g_orig_d2j = NULL, g_orig_j2s = NULL;
+static id h_d2j(id self, SEL _cmd, id arg) {
+    logObj(@"d2j.in", arg);
+    id r = g_orig_d2j ? ((id (*)(id, SEL, id))g_orig_d2j)(self, _cmd, arg) : nil;
+    logObj(@"d2j.out", r);
+    return r;
+}
+static id h_j2s(id self, SEL _cmd, id arg) {
+    logObj(@"j2s.in", arg);
+    id r = g_orig_j2s ? ((id (*)(id, SEL, id))g_orig_j2s)(self, _cmd, arg) : nil;
+    logObj(@"j2s.out", r);
+    return r;
+}
+static IMP g_orig_jsonData = NULL;
+static id h_jsonData(id self, SEL _cmd, id obj, NSUInteger opt, NSError **err) {
+    logObj(@"JSON.dataIn", obj);
+    id r = g_orig_jsonData ? ((id (*)(id, SEL, id, NSUInteger, NSError **))g_orig_jsonData)(self, _cmd, obj, opt, err) : nil;
+    if ([r isKindOfClass:[NSData class]]) {
+        NSString *s = [[NSString alloc] initWithData:r encoding:NSUTF8StringEncoding];
+        if (s) logLong(@"JSON.dataOut", s);
+    }
+    return r;
+}
+static IMP g_orig_jsonObj = NULL;
+static id h_jsonObj(id self, SEL _cmd, id data, NSUInteger opt, NSError **err) {
+    id r = g_orig_jsonObj ? ((id (*)(id, SEL, id, NSUInteger, NSError **))g_orig_jsonObj)(self, _cmd, data, opt, err) : nil;
+    logObj(@"JSON.objOut", r);
+    return r;
+}
+
 __attribute__((constructor))
 static void tqoc_init(void) {
     setenv("http_proxy",  "http://192.168.50.198:8080", 1);
@@ -158,6 +196,13 @@ static void tqoc_init(void) {
     if (nh) {
         swiz(nh, sel_registerName("initDnaRequesterWithCallback:reqHost:refreshThreshold:expectedDnaCount:timeoutMs:callback:"), (IMP)h_init1, &g_orig_init1, YES);
         swiz(nh, sel_registerName("fetchUniqueId"), (IMP)h_uniq, &g_orig_uniq, YES);
+        swiz(nh, sel_registerName("dictionaryWithJsonString:"), (IMP)h_d2j, &g_orig_d2j, YES);
+        swiz(nh, sel_registerName("convertJsonToString:"), (IMP)h_j2s, &g_orig_j2s, YES);
+    }
+    Class js = objc_getClass("NSJSONSerialization");
+    if (js) {
+        swiz(js, sel_registerName("dataWithJSONObject:options:error:"), (IMP)h_jsonData, &g_orig_jsonData, YES);
+        swiz(js, sel_registerName("JSONObjectWithData:options:error:"), (IMP)h_jsonObj, &g_orig_jsonObj, YES);
     }
 
     Class fu = objc_getClass("FingerUtil");
