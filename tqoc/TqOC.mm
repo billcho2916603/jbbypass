@@ -4,6 +4,7 @@
 #import <Foundation/Foundation.h>
 #import <objc/runtime.h>
 #import <objc/message.h>
+#include <string>
 
 static IMP g_orig_model = NULL;
 static IMP g_orig_sysver = NULL;
@@ -83,10 +84,24 @@ static id h_pfetch(id self, SEL _cmd) {
     NSLog(@"[TQOC] privateFetchFingerData -> %@", r);
     return r;
 }
-static id h_host(id self, SEL _cmd, id env) {
-    id r = g_orig_host ? ((id (*)(id, SEL, id))g_orig_host)(self, _cmd, env) : nil;
-    NSLog(@"[TQOC] getHostWithEnv:(%@) -> %@", env, r);
+/* 注意：getHostWithEnv: 的返回类型是 C++ std::string（sret via x8），不是 id */
+static std::string h_host(id self, SEL _cmd, id env) {
+    typedef std::string (*HostFn)(id, SEL, id);
+    HostFn fn = (HostFn)g_orig_host;
+    std::string r = fn ? fn(self, _cmd, env) : std::string();
+    NSLog(@"[TQOC] getHostWithEnv:(%@) -> %s", env, r.c_str());
     return r;
+}
+
+/* initDnaRequester... 签名：i64@0:8@16@24q32q40q48@?56 */
+static IMP g_orig_init1 = NULL, g_orig_init2 = NULL;
+static long long h_init1(id self, SEL _cmd, id cb, id host, long thr, long cnt, long timeout, id cb2) {
+    NSLog(@"[TQOC] NH initDnaRequester reqHost=%@ thr=%ld cnt=%ld timeout=%ld", host, thr, cnt, timeout);
+    return g_orig_init1 ? ((long long (*)(id, SEL, id, id, long, long, long, id))g_orig_init1)(self, _cmd, cb, host, thr, cnt, timeout, cb2) : 0;
+}
+static long long h_init2(id self, SEL _cmd, id env, id host, long thr, long cnt, long timeout, id cb2) {
+    NSLog(@"[TQOC] FU initDnaRequester env=%@ reqHost=%@ thr=%ld cnt=%ld timeout=%ld", env, host, thr, cnt, timeout);
+    return g_orig_init2 ? ((long long (*)(id, SEL, id, id, long, long, long, id))g_orig_init2)(self, _cmd, env, host, thr, cnt, timeout, cb2) : 0;
 }
 
 __attribute__((constructor))
@@ -114,9 +129,15 @@ static void tqoc_init(void) {
         NSLog(@"[TQOC] class FingerNativeHelper 不存在");
     }
 
+    if (nh) {
+        swiz(nh, sel_registerName("initDnaRequesterWithCallback:reqHost:refreshThreshold:expectedDnaCount:timeoutMs:callback:"), (IMP)h_init1, &g_orig_init1, YES);
+        swiz(nh, sel_registerName("fetchUniqueId"), (IMP)h_fetch, &g_orig_fetch, YES);
+    }
+
     Class fu = objc_getClass("FingerUtil");
     if (fu) {
-        NSLog(@"[TQOC] FingerUtil 存在");
+        swiz(fu, sel_registerName("initDnaRequesterWithEnv:reqHost:refreshThreshold:expectedDnaCount:timeoutMs:callback:"), (IMP)h_init2, &g_orig_init2, YES);
+        NSLog(@"[TQOC] FingerUtil hooked");
     }
     NSLog(@"[TQOC] init done");
 }
