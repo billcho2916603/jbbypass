@@ -1,0 +1,37 @@
+name: Build Sniffer dylib
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'sniffer/**'
+      - '.github/workflows/build-sniffer.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install toolchain
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq clang lld git-lfs
+      - name: Fetch iOS SDK
+        run: |
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/theos/sdks.git sdk
+          cd sdk && git sparse-checkout set iPhoneOS16.5.sdk && git lfs pull
+      - name: Compile Sniffer.dylib
+        run: |
+          SDK="$PWD/sdk/iPhoneOS16.5.sdk"
+          clang -target arm64-apple-ios15.0 -isysroot "$SDK" \
+            -dynamiclib -O2 -Wall -fobjc-arc \
+            -install_name @rpath/Sniffer.dylib \
+            -o Sniffer.dylib sniffer/Sniffer.m \
+            -framework Foundation -framework CoreFoundation \
+            -fuse-ld=lld
+          file Sniffer.dylib && ls -lh Sniffer.dylib
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Sniffer-dylib
+          path: Sniffer.dylib
+          retention-days: 7
