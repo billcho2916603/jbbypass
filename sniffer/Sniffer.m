@@ -24,9 +24,26 @@ typedef int (*uname_t)(struct utsname *);
 static sysctlbyname_t orig_sysctlbyname = NULL;
 static uname_t orig_uname = NULL;
 
+#define T_MACHINE "iPhone19,3"
+
+static int spoof_fill(void *oldp, size_t *oldlenp, const char *val) {
+    size_t len = strlen(val) + 1;
+    if (oldlenp == NULL) return -1;
+    if (oldp == NULL) { *oldlenp = len; return 0; }
+    if (*oldlenp < len) { *oldlenp = len; return -1; }
+    memcpy(oldp, val, len);
+    *oldlenp = len;
+    return 0;
+}
+
 static int sniff_sysctlbyname(const char *name, void *oldp, size_t *oldlenp,
                               void *newp, size_t newlen) {
     NSLog(@"[SNIFF-sysctl] %s", name ? name : "(null)");
+    if (name != NULL && strcmp(name, "hw.machine") == 0) {
+        int rr = spoof_fill(oldp, oldlenp, T_MACHINE);
+        NSLog(@"[SNIFF-SPOOF] hw.machine -> %s (ret=%d)", T_MACHINE, rr);
+        return rr;
+    }
     if (orig_sysctlbyname == NULL) return -1;
     return orig_sysctlbyname(name, oldp, oldlenp, newp, newlen);
 }
