@@ -40,11 +40,13 @@ static void *make_trampoline(uint8_t *orig, void *cont) {
 
 static void write_patch(void *addr, void *target, uint8_t *out_orig) {
     uintptr_t page = (uintptr_t)addr & ~(uintptr_t)(getpagesize() - 1);
-    kern_return_t kr = vm_protect(mach_task_self(), (vm_address_t)page,
-                                  getpagesize() * 2, FALSE,
-                                  VM_PROT_READ | VM_PROT_WRITE | VM_PROT_EXECUTE);
+    vm_size_t len = (vm_size_t)getpagesize();
+
+    /* 1) 先只改成可写（不带 X）—— iOS 不允许把带签名的代码页设成 RWX */
+    kern_return_t kr = vm_protect(mach_task_self(), (vm_address_t)page, len, FALSE,
+                                  VM_PROT_READ | VM_PROT_WRITE);
     if (kr != KERN_SUCCESS) {
-        NSLog(@"[TQ] vm_protect failed kr=%d", kr);
+        NSLog(@"[TQ] vm_protect(RW) failed kr=%d", kr);
         return;
     }
     memcpy(out_orig, addr, 16);
@@ -53,6 +55,15 @@ static void write_patch(void *addr, void *target, uint8_t *out_orig) {
     p[1] = 0xD61F0200;                   // br x16
     *(void **)(p + 2) = target;
     sys_icache_invalidate(addr, 16);
+
+    /* 2) 写完立刻恢复成 RX —— 不然同一页里其它函数全变成不可执行 */
+    kr = vm_protect(mach_task_self(), (vm_address_t)page, len, FALSE,
+                    VM_PROT_READ | VM_PROT_EXECUTE);
+    if (kr != KERN_SUCCESS) {
+        NSLog(@"[TQ] vm_protect(RX restore) failed kr=%d", kr);
+    } else {
+        NSLog(@"[TQ] page restored to r-x");
+    }
 }
 
 __attribute__((constructor))
