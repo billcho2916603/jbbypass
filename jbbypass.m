@@ -1,7 +1,4 @@
-// jbbypass.m v4 —— 保守版：只 hook 确定安全的点，不碰 stat/access/fopen
-// 1) ObjC: NSFileManager.fileExistsAtPath: / isWritableFileAtPath: / createFileAtPath:
-// 2) ObjC: NSString.writeToFile: / NSData.writeToFile:
-// 3) C: fork() —— 只这一条 interpose，它不需要原函数，恒返回 -1，零风险
+// jbbypass.m v5 —— 修正 NSError** 签名
 #import <objc/runtime.h>
 #import <objc/message.h>
 #import <objc/objc.h>
@@ -9,6 +6,8 @@
 #include <stdio.h>
 #include <unistd.h>
 #include <sys/types.h>
+
+typedef id NSErrorPtr;  /* 用 void* 接收，绝不 retain */
 
 static int is_jb_path(const char *p) {
     if (!p) return 0;
@@ -39,7 +38,7 @@ static const char *path_cstr(id path) {
     return ((const char *(*)(id, SEL))objc_msgSend)(path, sel_registerName("UTF8String"));
 }
 
-/* ---- fork: 唯一一条 C interpose，不需要原函数 ---- */
+/* fork: 唯一 C interpose */
 static pid_t my_fork(void) { return (pid_t)-1; }
 __attribute__((used)) static struct {
     const void *replacement;
@@ -48,11 +47,11 @@ __attribute__((used)) static struct {
     { (const void *)my_fork, (const void *)fork },
 };
 
-/* ---- ObjC ---- */
+/* ObjC */
 static BOOL (*orig_fileExists)(id, SEL, id);
 static BOOL (*orig_isWritable)(id, SEL, id);
 static BOOL (*orig_createFile)(id, SEL, id, id, id);
-static BOOL (*orig_strWrite)(id, SEL, id, BOOL, unsigned long, id);
+static BOOL (*orig_strWrite)(id, SEL, id, BOOL, unsigned long, void *);
 static BOOL (*orig_dataWrite)(id, SEL, id, BOOL);
 
 static BOOL my_fileExists(id self, SEL _cmd, id path) {
@@ -70,11 +69,14 @@ static BOOL my_createFile(id self, SEL _cmd, id path, id contents, id attrs) {
     if (p && (strncmp(p, "/private/", 9) == 0 || strncmp(p, "/var/", 5) == 0)) return NO;
     return orig_createFile ? orig_createFile(self, _cmd, path, contents, attrs) : NO;
 }
-static BOOL my_strWrite(id self, SEL _cmd, id path, BOOL atomic, unsigned long enc, id err) {
+/* 注意：err 是 NSError**，用 void* 接收，绝不 objc_retain */
+static BOOL my_strWrite(id self, SEL _cmd, id path, BOOL atomic, unsigned long enc, void *errp) {
     const char *p = path_cstr(path);
     if (p && (strncmp(p, "/private/", 9) == 0 || strncmp(p, "/var/", 5) == 0 ||
-              strncmp(p, "/etc/", 5) == 0)) return NO;
-    return orig_strWrite ? orig_strWrite(self, _cmd, path, atomic, enc, err) : NO;
+              strncmp(p, "/etc/", 5) == 0)) {
+        return NO;   /* 直接失败，不填充 err */
+    }
+    return orig_strWrite ? orig_strWrite(self, _cmd, path, atomic, enc, errp) : NO;
 }
 static BOOL my_dataWrite(id self, SEL _cmd, id path, BOOL atomic) {
     const char *p = path_cstr(path);
