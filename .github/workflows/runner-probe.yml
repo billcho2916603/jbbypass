@@ -1,12 +1,16 @@
-name: Runner availability probe
+name: Runner availability probe 2
 on:
   workflow_dispatch:
 jobs:
-  macos14:
-    runs-on: macos-14
+  macos15intel:
+    runs-on: macos-15-intel
     steps:
       - run: uname -a; xcodebuild -version || true
-  macos26:
-    runs-on: macos-26
+  macos26intel:
+    runs-on: macos-26-intel
+    steps:
+      - run: uname -a; xcodebuild -version || true
+  xcode27:
+    runs-on: xcode-27
     steps:
       - run: uname -a; xcodebuild -version || true
