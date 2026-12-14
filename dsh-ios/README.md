@@ -4,6 +4,16 @@
 
 > 它不是另一套 DSH 前端：配对后由 WKWebView 打开电脑端 dsh-mobile 网关提供的已认证 HTTPS 页面，因此自动获得与电脑端一致的 DSH 会话、工作区、插件以及移动布局。
 
+## 已构建产物（GitHub Actions）
+
+- **发布页**：<https://github.com/billcho2916603/jbbypass/releases/tag/dsh-ios-v1.0.0>
+- **直接下载未签名 IPA**：<https://github.com/billcho2916603/jbbypass/releases/download/dsh-ios-v1.0.0/DSHMobile-unsigned.ipa>
+- **成功构建记录**：[Build DSH iOS unsigned IPA #49321135749](https://github.com/billcho2916603/jbbypass/actions/runs/49321135749)（Xcode 16.4 / iOS SDK 18.5，arm64，最低 iOS 16.0）
+- **IPA 信息**：1,432,862 字节；SHA-256 `34e08876e6b65e1dd01898f0de509436f2a8cc605bebd8a8157924436161e304`
+- **仓库位置**：`dsh-ios/`；自动构建工作流位于仓库根目录 `.github/workflows/build-dsh-ios.yml`
+
+> 该 IPA 未签名：普通设备需用 Sideloadly / AltStore 等以你的 Apple ID 重签后安装；TrollStore 设备可直接导入。
+
 ![应用图标预览](docs/app-icon-preview.png)
 
 ## 功能
