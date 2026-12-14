@@ -11,6 +11,7 @@ struct WebScreen: View {
 
     @StateObject private var controller = DSHWebController()
     @State private var showClearConfirm = false
+    @State private var allowUnsupportedWebKit = false
 
     var body: some View {
         Group {
@@ -30,6 +31,80 @@ struct WebScreen: View {
     }
 
     private func content(device: PairedDevice) -> some View {
+        Group {
+            if !PlatformCompatibility.isWebKitCompatible && !allowUnsupportedWebKit {
+                compatibilityGate(device: device)
+            } else {
+                browserContent(device: device)
+            }
+        }
+    }
+
+    private func compatibilityGate(device: PairedDevice) -> some View {
+        ZStack {
+            AppBackgroundView()
+            VStack(spacing: 16) {
+                ZStack {
+                    Circle()
+                        .fill(Color.appWarning.opacity(0.14))
+                        .frame(width: 86, height: 86)
+                    Image(systemName: "exclamationmark.triangle.fill")
+                        .font(.system(size: 32, weight: .semibold))
+                        .foregroundStyle(Color.appWarning)
+                }
+                Text("需要更新 iPhone 系统")
+                    .font(.system(size: 21, weight: .bold, design: .rounded))
+                    .foregroundStyle(.primary)
+                Text("DSH 网页界面使用了 \(PlatformCompatibility.minimumWebKitDescription) 起才支持的脚本语法。当前系统为 iOS \(PlatformCompatibility.currentSystemVersion)，网页内核会在启动时报告 syntax_error。")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                VStack(alignment: .leading, spacing: 8) {
+                    Label("请升级到 \(PlatformCompatibility.minimumWebKitDescription) 或更新版本；升级后配对和电脑端授权都会保留。", systemImage: "arrow.up.circle")
+                    Label("若要保留当前系统，需要在电脑端为 DSH 前端脚本做旧 WebKit 兼容处理。", systemImage: "desktopcomputer")
+                }
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(12)
+                .background(
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .fill(Color.appWarning.opacity(0.09))
+                )
+
+                VStack(spacing: 10) {
+                    Button {
+                        onReturnToDevices()
+                    } label: {
+                        Text("返回设备列表")
+                    }
+                    .buttonStyle(PrimaryActionButtonStyle())
+
+                    Button {
+                        allowUnsupportedWebKit = true
+                    } label: {
+                        Text("仍然尝试打开")
+                    }
+                    .buttonStyle(SecondaryActionButtonStyle())
+                }
+                .padding(.top, 4)
+
+                Text("设备：\(device.name) · \(device.displayAddress)")
+                    .font(.caption)
+                    .foregroundStyle(.tertiary)
+                    .multilineTextAlignment(.center)
+            }
+            .padding(24)
+            .appCard()
+            .padding(24)
+            .frame(maxWidth: 540)
+        }
+    }
+
+    private func browserContent(device: PairedDevice) -> some View {
         VStack(spacing: 0) {
             ZStack {
                 Color.appBackground

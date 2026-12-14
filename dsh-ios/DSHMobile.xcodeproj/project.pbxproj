@@ -20,6 +20,7 @@
 		2415D9AB64DCAF2DCC419C51 /* NotificationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14D60719B6406E80601D2E8F /* NotificationManager.swift */; };
 		C91036ED81B6DAC62E3C4780 /* NotificationRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = F31C710E458FDBDCD9D6DDA0 /* NotificationRouter.swift */; };
 		93CD0BCDFFB1B31F9740A13F /* PairingService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 846704BF5EAC244FEAE80E07 /* PairingService.swift */; };
+		EE1D943E3F75FAED1DCC2D56 /* PlatformCompatibility.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B51C6769C798101617DCE73 /* PlatformCompatibility.swift */; };
 		FECD2F7D11F80499AD0DD6E9 /* SessionRenewer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71E3E2885A3B3FAC8A5FDBB5 /* SessionRenewer.swift */; };
 		7FF6916FB0C191795909284C /* TLSVerifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7F8460CFE2929A796E7BBA2 /* TLSVerifier.swift */; };
 		B30EBF3DA61ED6E28A3A3AEE /* UIKitHelpers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5472A07902502B478BBC4D77 /* UIKitHelpers.swift */; };
@@ -56,6 +57,7 @@
 		14D60719B6406E80601D2E8F /* NotificationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "NotificationManager.swift"; sourceTree = "<group>"; };
 		F31C710E458FDBDCD9D6DDA0 /* NotificationRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "NotificationRouter.swift"; sourceTree = "<group>"; };
 		846704BF5EAC244FEAE80E07 /* PairingService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PairingService.swift"; sourceTree = "<group>"; };
+		4B51C6769C798101617DCE73 /* PlatformCompatibility.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PlatformCompatibility.swift"; sourceTree = "<group>"; };
 		71E3E2885A3B3FAC8A5FDBB5 /* SessionRenewer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SessionRenewer.swift"; sourceTree = "<group>"; };
 		B7F8460CFE2929A796E7BBA2 /* TLSVerifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TLSVerifier.swift"; sourceTree = "<group>"; };
 		5472A07902502B478BBC4D77 /* UIKitHelpers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UIKitHelpers.swift"; sourceTree = "<group>"; };
@@ -142,6 +144,7 @@
 				14D60719B6406E80601D2E8F /* NotificationManager.swift */,
 				F31C710E458FDBDCD9D6DDA0 /* NotificationRouter.swift */,
 				846704BF5EAC244FEAE80E07 /* PairingService.swift */,
+				4B51C6769C798101617DCE73 /* PlatformCompatibility.swift */,
 				71E3E2885A3B3FAC8A5FDBB5 /* SessionRenewer.swift */,
 				B7F8460CFE2929A796E7BBA2 /* TLSVerifier.swift */,
 				5472A07902502B478BBC4D77 /* UIKitHelpers.swift */,
@@ -281,6 +284,7 @@
 				2415D9AB64DCAF2DCC419C51 /* NotificationManager.swift in Sources */,
 				C91036ED81B6DAC62E3C4780 /* NotificationRouter.swift in Sources */,
 				93CD0BCDFFB1B31F9740A13F /* PairingService.swift in Sources */,
+				EE1D943E3F75FAED1DCC2D56 /* PlatformCompatibility.swift in Sources */,
 				FECD2F7D11F80499AD0DD6E9 /* SessionRenewer.swift in Sources */,
 				7FF6916FB0C191795909284C /* TLSVerifier.swift in Sources */,
 				B30EBF3DA61ED6E28A3A3AEE /* UIKitHelpers.swift in Sources */,
@@ -392,7 +396,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -402,7 +406,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 1.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.yg.dshmobile;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -419,7 +423,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -429,7 +433,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 1.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.yg.dshmobile;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
