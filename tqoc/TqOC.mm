@@ -15,6 +15,16 @@ static IMP g_orig_screen = NULL;
 static IMP g_orig_uuid = NULL;
 static IMP g_orig_name = NULL;
 
+static void logLong(NSString *tag, NSString *s) {
+    if (s == nil) { NSLog(@"[Q] %@ (nil)", tag); return; }
+    NSUInteger len = s.length;
+    NSLog(@"[Q] %@ len=%lu", tag, (unsigned long)len);
+    for (NSUInteger i = 0; i < len; i += 32) {
+        NSUInteger n = MIN((NSUInteger)32, len - i);
+        NSLog(@"[Q] %@ %lu %@", tag, (unsigned long)i, [s substringWithRange:NSMakeRange(i, n)]);
+    }
+}
+
 static NSString *call_str(id self, SEL _cmd, IMP imp) {
     return imp ? ((NSString *(*)(id, SEL))imp)(self, _cmd) : nil;
 }
@@ -76,12 +86,14 @@ static IMP g_orig_host = NULL;
 
 static id h_fetch(id self, SEL _cmd) {
     id r = g_orig_fetch ? ((id (*)(id, SEL))g_orig_fetch)(self, _cmd) : nil;
-    NSLog(@"[TQOC] fetchFingerData -> %@", r);
+    if ([r isKindOfClass:[NSString class]]) logLong(@"fetchFingerData", r);
+    else NSLog(@"[TQOC] fetchFingerData -> %@", r);
     return r;
 }
 static id h_pfetch(id self, SEL _cmd) {
     id r = g_orig_pfetch ? ((id (*)(id, SEL))g_orig_pfetch)(self, _cmd) : nil;
-    NSLog(@"[TQOC] privateFetchFingerData -> %@", r);
+    if ([r isKindOfClass:[NSString class]]) logLong(@"privateFetchFingerData", r);
+    else NSLog(@"[TQOC] privateFetchFingerData -> %@", r);
     return r;
 }
 /* 注意：getHostWithEnv: 的返回类型是 C++ std::string（sret via x8），不是 id */
@@ -89,7 +101,7 @@ static std::string h_host(id self, SEL _cmd, id env) {
     typedef std::string (*HostFn)(id, SEL, id);
     HostFn fn = (HostFn)g_orig_host;
     std::string r = fn ? fn(self, _cmd, env) : std::string();
-    NSLog(@"[TQOC] getHostWithEnv:(%@) -> %s", env, r.c_str());
+    logLong(@"host", [NSString stringWithUTF8String:r.c_str()]);
     return r;
 }
 
@@ -102,11 +114,13 @@ static id h_uniq(id self, SEL _cmd) {
     return r;
 }
 static long long h_init1(id self, SEL _cmd, id cb, id host, long thr, long cnt, long timeout, id cb2) {
-    NSLog(@"[TQOC] NH initDnaRequester reqHost=%@ thr=%ld cnt=%ld timeout=%ld", host, thr, cnt, timeout);
+    if ([host isKindOfClass:[NSString class]]) logLong(@"NHreqHost", host);
+    NSLog(@"[TQOC] NH initDnaRequester thr=%ld cnt=%ld timeout=%ld", thr, cnt, timeout);
     return g_orig_init1 ? ((long long (*)(id, SEL, id, id, long, long, long, id))g_orig_init1)(self, _cmd, cb, host, thr, cnt, timeout, cb2) : 0;
 }
 static long long h_init2(id self, SEL _cmd, id env, id host, long thr, long cnt, long timeout, id cb2) {
-    NSLog(@"[TQOC] FU initDnaRequester env=%@ reqHost=%@ thr=%ld cnt=%ld timeout=%ld", env, host, thr, cnt, timeout);
+    if ([host isKindOfClass:[NSString class]]) logLong(@"FUreqHost", host);
+    NSLog(@"[TQOC] FU initDnaRequester env=%@ thr=%ld cnt=%ld timeout=%ld", env, thr, cnt, timeout);
     return g_orig_init2 ? ((long long (*)(id, SEL, id, id, long, long, long, id))g_orig_init2)(self, _cmd, env, host, thr, cnt, timeout, cb2) : 0;
 }
 
