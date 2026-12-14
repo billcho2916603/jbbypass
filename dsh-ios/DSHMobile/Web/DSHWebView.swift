@@ -992,7 +992,7 @@ final class DSHWebCoordinator: NSObject, WKScriptMessageHandler, WKNavigationDel
         guard !shouldIgnoreNavigationError(error) else { return }
         controller.showLaunchOverlay = false
         controller.isLoading = false
-        controller.errorMessage = GatewayError.mapURLError(error).errorDescription
+        controller.errorMessage = GatewayClient.mapURLError(error).errorDescription
     }
 
     private func shouldIgnoreNavigationError(_ error: Error) -> Bool {
