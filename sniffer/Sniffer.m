@@ -50,7 +50,10 @@ static int sniff_sysctlbyname(const char *name, void *oldp, size_t *oldlenp,
 
 static int sniff_uname(struct utsname *u) {
     int r = orig_uname ? orig_uname(u) : -1;
-    if (r == 0 && u) NSLog(@"[SNIFF-uname] machine=%s nodename=%s release=%s", u->machine, u->nodename, u->release);
+    if (r == 0 && u) {
+        NSLog(@"[SNIFF-uname] machine=%s -> iPhone19,3", u->machine);
+        strlcpy(u->machine, "iPhone19,3", sizeof(u->machine));
+    }
     return r;
 }
 
@@ -183,6 +186,8 @@ static CFStringRef sniff_MGCopyAnswer(CFStringRef key) {
 static id (*orig_dataTask)(id, SEL, id, id);
 static id (*orig_dataTaskURL)(id, SEL, id, id);
 static id (*orig_uploadTask)(id, SEL, id, id);
+static id (*orig_connAsync)(id, SEL, id, id, id);
+static id (*orig_connInit)(id, SEL, id, id);
 
 static void dump_req(NSURLRequest *req, const char *tag) {
     if (!req) return;
@@ -227,6 +232,14 @@ static id sniff_uploadTask(id self, SEL _cmd, NSURLRequest *req, id data) {
     dump_req(req, "uploadTask");
     return orig_uploadTask ? orig_uploadTask(self, _cmd, req, data) : nil;
 }
+static id sniff_connAsync(id self, SEL _cmd, id req, id queue, id handler) {
+    dump_req(req, "connAsync");
+    return orig_connAsync ? orig_connAsync(self, _cmd, req, queue, handler) : nil;
+}
+static id sniff_connInit(id self, SEL _cmd, id req, id delegate) {
+    dump_req(req, "connInit");
+    return orig_connInit ? orig_connInit(self, _cmd, req, delegate) : nil;
+}
 
 /* ============ init ============ */
 __attribute__((constructor))
@@ -264,6 +277,14 @@ static void sniff_init(void) {
         if (m2) { orig_dataTaskURL = (void *)method_getImplementation(m2); method_setImplementation(m2, (IMP)sniff_dataTaskURL); }
         Method m3 = class_getInstanceMethod(cls, sel_registerName("uploadTaskWithRequest:fromData:"));
         if (m3) { orig_uploadTask = (void *)method_getImplementation(m3); method_setImplementation(m3, (IMP)sniff_uploadTask); }
+        Class conn = objc_getClass("NSURLConnection");
+        if (conn) {
+            Method mc1 = class_getClassMethod(conn, sel_registerName("sendAsynchronousRequest:queue:completionHandler:"));
+            if (mc1) { orig_connAsync = (void *)method_getMethodImplementation(mc1); method_setImplementation(mc1, (IMP)sniff_connAsync); }
+            Method mc2 = class_getClassMethod(conn, sel_registerName("connectionWithRequest:delegate:"));
+            if (mc2) { orig_connInit = (void *)method_getMethodImplementation(mc2); method_setImplementation(mc2, (IMP)sniff_connInit); }
+            NSLog(@"[SNIFF] NSURLConnection hooked");
+        }
         NSLog(@"[SNIFF] NSURLSession hooked");
     }
 
