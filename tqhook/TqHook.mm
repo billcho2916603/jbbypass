@@ -9,6 +9,7 @@
 #include <mach/mach.h>
 #include <sys/mman.h>
 #include <string>
+#include <libkern/OSCacheControl.h>
 
 typedef void (*exec_fn)(const std::string *, const std::string *, bool);
 static exec_fn g_orig = nullptr;
@@ -33,7 +34,7 @@ static void *make_trampoline(uint8_t *orig, void *cont) {
     p[4] = 0x58000050;                   // ldr x16, #8
     p[5] = 0xD61F0200;                   // br x16
     *(void **)(p + 6) = cont;            // 跳到 encryptData + 16
-    __builtin___clear_cache((char *)mem, (char *)mem + 0x40);
+    sys_icache_invalidate(mem, 0x40);
     return mem;
 }
 
@@ -51,7 +52,7 @@ static void write_patch(void *addr, void *target, uint8_t *out_orig) {
     p[0] = 0x58000050;                   // ldr x16, #8
     p[1] = 0xD61F0200;                   // br x16
     *(void **)(p + 2) = target;
-    __builtin___clear_cache((char *)addr, (char *)addr + 16);
+    sys_icache_invalidate(addr, 16);
 }
 
 __attribute__((constructor))
