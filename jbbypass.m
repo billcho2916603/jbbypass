@@ -1,4 +1,7 @@
-// jbbypass.m v3 —— 修复 C 层原函数获取（dlopen 而非 dlsym RTLD_NEXT）
+// jbbypass.m v4 —— 保守版：只 hook 确定安全的点，不碰 stat/access/fopen
+// 1) ObjC: NSFileManager.fileExistsAtPath: / isWritableFileAtPath: / createFileAtPath:
+// 2) ObjC: NSString.writeToFile: / NSData.writeToFile:
+// 3) C: fork() —— 只这一条 interpose，它不需要原函数，恒返回 -1，零风险
 #import <objc/runtime.h>
 #import <objc/message.h>
 #import <objc/objc.h>
@@ -6,8 +9,6 @@
 #include <stdio.h>
 #include <unistd.h>
 #include <sys/types.h>
-#include <sys/stat.h>
-#include <dlfcn.h>
 
 static int is_jb_path(const char *p) {
     if (!p) return 0;
@@ -38,67 +39,16 @@ static const char *path_cstr(id path) {
     return ((const char *(*)(id, SEL))objc_msgSend)(path, sel_registerName("UTF8String"));
 }
 
-/* ---------- C 层原函数：用 dlopen 直接抓 libkernel ---------- */
-typedef int (*stat_fn)(const char *, struct stat *);
-typedef int (*access_fn)(const char *, int);
-typedef FILE *(*fopen_fn)(const char *, const char *);
-
-static stat_fn   real_stat;
-static stat_fn   real_lstat;
-static access_fn real_access;
-static fopen_fn  real_fopen;
-static int       real_ready = 0;
-
-static void ensure_real(void) {
-    if (real_ready) return;
-    real_ready = 1;
-    void *h = dlopen("/usr/lib/system/libsystem_kernel.dylib", RTLD_LAZY | RTLD_NOLOAD);
-    if (!h) h = dlopen("/usr/lib/system/libsystem_kernel.dylib", RTLD_LAZY);
-    if (!h) h = dlopen("/usr/lib/libSystem.B.dylib", RTLD_LAZY | RTLD_NOLOAD);
-    if (!h) h = dlopen("/usr/lib/libSystem.B.dylib", RTLD_LAZY);
-    if (!h) h = dlopen(NULL, RTLD_LAZY);
-    if (h) {
-        real_stat   = (stat_fn)dlsym(h, "stat");
-        real_lstat  = (stat_fn)dlsym(h, "lstat");
-        real_access = (access_fn)dlsym(h, "access");
-        real_fopen  = (fopen_fn)dlsym(h, "fopen");
-    }
-}
-
-static int my_stat(const char *path, struct stat *buf) {
-    ensure_real();
-    if (is_jb_path(path)) return -1;
-    return real_stat ? real_stat(path, buf) : -1;
-}
-static int my_lstat(const char *path, struct stat *buf) {
-    ensure_real();
-    if (is_jb_path(path)) return -1;
-    return real_lstat ? real_lstat(path, buf) : -1;
-}
-static int my_access(const char *path, int mode) {
-    ensure_real();
-    if (is_jb_path(path)) return -1;
-    return real_access ? real_access(path, mode) : -1;
-}
-static FILE *my_fopen(const char *path, const char *mode) {
-    ensure_real();
-    if (is_jb_path(path)) return NULL;
-    return real_fopen ? real_fopen(path, mode) : NULL;
-}
+/* ---- fork: 唯一一条 C interpose，不需要原函数 ---- */
 static pid_t my_fork(void) { return (pid_t)-1; }
-
 __attribute__((used)) static struct {
     const void *replacement;
     const void *replacee;
 } _interposers[] __attribute__((section("__DATA,__interpose"))) = {
-    { (const void *)my_stat,   (const void *)stat   },
-    { (const void *)my_lstat,  (const void *)lstat  },
-    { (const void *)my_access, (const void *)access },
-    { (const void *)my_fopen,  (const void *)fopen  },
-    { (const void *)my_fork,   (const void *)fork   },
+    { (const void *)my_fork, (const void *)fork },
 };
 
-/* ---------- ObjC hooks ---------- */
+/* ---- ObjC ---- */
 static BOOL (*orig_fileExists)(id, SEL, id);
 static BOOL (*orig_isWritable)(id, SEL, id);
 static BOOL (*orig_createFile)(id, SEL, id, id, id);
@@ -135,7 +85,6 @@ static BOOL my_dataWrite(id self, SEL _cmd, id path, BOOL atomic) {
 
 __attribute__((constructor))
 static void jbbypass_init(void) {
-    ensure_real();
     Class fm = objc_getClass("NSFileManager");
     if (fm) {
         Method m1 = class_getInstanceMethod(fm, sel_registerName("fileExistsAtPath:"));
