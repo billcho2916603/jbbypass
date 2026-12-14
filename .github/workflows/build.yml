@@ -6,17 +6,35 @@ on:
 
 jobs:
   build:
-    runs-on: macos-14
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
-      - name: Show SDK
-        run: xcrun --sdk iphoneos --show-sdk-version
+      - name: Install toolchain
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq clang lld git-lfs
+          clang --version
+          git lfs install
+
+      - name: Fetch iOS SDK
+        run: |
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/theos/sdks.git sdk
+          cd sdk
+          git sparse-checkout set iPhoneOS16.5.sdk
+          git lfs pull
+          du -sh iPhoneOS16.5.sdk
+          ls iPhoneOS16.5.sdk | head
 
       - name: Compile dylib
         run: |
-          xcrun -sdk iphoneos clang -arch arm64e -arch arm64 -shared -fobjc-arc -miphoneos-version-min=15.0 -install_name @rpath/jbbypass.dylib -o jbbypass.dylib jbbypass.m -framework Foundation
-          lipo -info jbbypass.dylib
+          SDK="$PWD/sdk/iPhoneOS16.5.sdk"
+          clang -target arm64-apple-ios15.0 -isysroot "$SDK" \
+            -shared -fPIC -O2 -fobjc-arc \
+            -install_name @rpath/jbbypass.dylib \
+            -o jbbypass.dylib jbbypass.m \
+            -framework Foundation -fuse-ld=lld
+          file jbbypass.dylib
           ls -lh jbbypass.dylib
 
       - uses: actions/upload-artifact@v4
