@@ -111,7 +111,7 @@ enum WebCookieBridge {
 
     private static func delete(_ cookie: HTTPCookie, from store: WKHTTPCookieStore) async {
         await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
-            store.deleteCookie(cookie) {
+            store.delete(cookie) {
                 continuation.resume()
             }
         }
