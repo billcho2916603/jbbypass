@@ -95,6 +95,12 @@ static std::string h_host(id self, SEL _cmd, id env) {
 
 /* initDnaRequester... 签名：i64@0:8@16@24q32q40q48@?56 */
 static IMP g_orig_init1 = NULL, g_orig_init2 = NULL;
+static IMP g_orig_uniq = NULL;
+static id h_uniq(id self, SEL _cmd) {
+    id r = g_orig_uniq ? ((id (*)(id, SEL))g_orig_uniq)(self, _cmd) : nil;
+    NSLog(@"[TQOC] fetchUniqueId -> %@", r);
+    return r;
+}
 static long long h_init1(id self, SEL _cmd, id cb, id host, long thr, long cnt, long timeout, id cb2) {
     NSLog(@"[TQOC] NH initDnaRequester reqHost=%@ thr=%ld cnt=%ld timeout=%ld", host, thr, cnt, timeout);
     return g_orig_init1 ? ((long long (*)(id, SEL, id, id, long, long, long, id))g_orig_init1)(self, _cmd, cb, host, thr, cnt, timeout, cb2) : 0;
@@ -131,7 +137,7 @@ static void tqoc_init(void) {
 
     if (nh) {
         swiz(nh, sel_registerName("initDnaRequesterWithCallback:reqHost:refreshThreshold:expectedDnaCount:timeoutMs:callback:"), (IMP)h_init1, &g_orig_init1, YES);
-        swiz(nh, sel_registerName("fetchUniqueId"), (IMP)h_fetch, &g_orig_fetch, YES);
+        swiz(nh, sel_registerName("fetchUniqueId"), (IMP)h_uniq, &g_orig_uniq, YES);
     }
 
     Class fu = objc_getClass("FingerUtil");
