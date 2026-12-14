@@ -11,7 +11,7 @@
 #include <sys/sysctl.h>
 #include <sys/utsname.h>
 
-#define SPOOF_MACHINE "iPhone19,3"
+#define SPOOF_MACHINE "iPhone16,1"
 
 typedef int (*uname_t)(struct utsname *);
 typedef int (*sysctlbyname_t)(const char *, void *, size_t *, void *, size_t);
@@ -102,10 +102,14 @@ static void rebind_section(const struct section_64 *section,
         for (size_t j = 0; j < g_rebindings_count; j++) {
             if (strcmp(symbol_name, g_rebindings[j].name) == 0) {
                 if (!made_writable) {
+                    uintptr_t start = (uintptr_t)indirect_symbol_bindings;
+                    uintptr_t end = start + (uintptr_t)section->size;
+                    vm_address_t page_start = (vm_address_t)(start & ~(vm_page_size - 1));
+                    vm_size_t page_len = (vm_size_t)(((end - page_start) + vm_page_size - 1) & ~(vm_page_size - 1));
                     kern_return_t kr = vm_protect(
                         mach_task_self(),
-                        (vm_address_t)indirect_symbol_bindings,
-                        (vm_size_t)section->size,
+                        page_start,
+                        page_len,
                         0,
                         VM_PROT_READ | VM_PROT_WRITE | VM_PROT_COPY
                     );
@@ -123,6 +127,14 @@ static void rebind_section(const struct section_64 *section,
 
 static void rebind_image_callback(const struct mach_header *mh, intptr_t slide) {
     if (mh == NULL || (const void *)mh == self_image_base || mh->magic != MH_MAGIC_64) {
+        return;
+    }
+
+    Dl_info img_info;
+    if (!dladdr((const void *)mh, &img_info) || img_info.dli_fname == NULL) {
+        return;
+    }
+    if (strstr(img_info.dli_fname, ".app/") == NULL) {
         return;
     }
 
