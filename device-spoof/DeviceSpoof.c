@@ -11,7 +11,7 @@
 #include <sys/sysctl.h>
 #include <sys/utsname.h>
 
-#define SPOOF_MACHINE "iPhone16,1"
+#define SPOOF_MACHINE "iPhone15,3"
 
 typedef int (*uname_t)(struct utsname *);
 typedef int (*sysctlbyname_t)(const char *, void *, size_t *, void *, size_t);
