@@ -97,6 +97,21 @@ final class DeviceStore: ObservableObject {
         persist()
     }
 
+    /// Move a paired computer to the compatibility proxy port, keeping all tokens and the pinned CA.
+    /// The gateway identity is unchanged; the proxy rewrites Origin toward the real gateway.
+    @discardableResult
+    func switchPort(id: UUID, port: Int) -> PairedDevice? {
+        guard let index = devices.firstIndex(where: { $0.id == id }) else { return nil }
+        let current = devices[index]
+        guard port > 0, port <= 65_535 else { return current }
+        if current.port != port {
+            devices[index].port = port
+            devices[index].origin = originString(scheme: "https", host: current.host, port: port)
+            persist()
+        }
+        return devices[index]
+    }
+
     @discardableResult
     func rename(id: UUID, name: String) -> Bool {
         guard let clean = normalizedDeviceName(name), let index = devices.firstIndex(where: { $0.id == id }) else { return false }

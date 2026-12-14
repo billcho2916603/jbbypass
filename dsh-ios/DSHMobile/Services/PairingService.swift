@@ -11,42 +11,52 @@ enum PairingService {
             throw GatewayError(code: "bad_message", detail: "设备名称需为 1–64 个字符")
         }
 
+        // On iOS versions whose WebKit predates 16.4, transparently pair through the
+        // computer-side compatibility proxy when it is running for this gateway.
+        var effectiveLink = link
+        if !PlatformCompatibility.isWebKitCompatible,
+           link.preferPinnedCA,
+           link.port == PlatformCompatibility.defaultGatewayPort,
+           let proxyPort = await GatewayClient.probeCompatibilityProxy(host: link.host, expectedUpstreamOrigin: link.origin) {
+            effectiveLink = link.withPort(proxyPort)
+        }
+
         let ca: CAFetchResult
-        if link.requiresPinnedCA || link.preferPinnedCA {
+        if effectiveLink.requiresPinnedCA || effectiveLink.preferPinnedCA {
             ca = try await GatewayClient.fetchCA(
-                origin: link.origin,
-                host: link.host,
-                port: link.port,
-                expectedInstanceId: link.expectedInstanceId,
-                requiresPinnedCA: link.requiresPinnedCA
+                origin: effectiveLink.origin,
+                host: effectiveLink.host,
+                port: effectiveLink.port,
+                expectedInstanceId: effectiveLink.expectedInstanceId,
+                requiresPinnedCA: effectiveLink.requiresPinnedCA
             )
         } else {
             ca = .systemTrust
         }
 
-        if link.requiresPinnedCA && !ca.usesPinnedCA {
+        if effectiveLink.requiresPinnedCA && !ca.usesPinnedCA {
             throw GatewayError(code: "ca_missing")
         }
-        if let expected = link.expectedInstanceId, let fingerprint = ca.instanceId, fingerprint != expected {
+        if let expected = effectiveLink.expectedInstanceId, let fingerprint = ca.instanceId, fingerprint != expected {
             throw GatewayError(code: "ca_fingerprint_mismatch")
         }
 
         let target = GatewayTarget(
-            origin: link.origin,
-            host: link.host,
-            port: link.port,
+            origin: effectiveLink.origin,
+            host: effectiveLink.host,
+            port: effectiveLink.port,
             pinnedCADER: ca.caDER,
             usesPinnedCA: ca.usesPinnedCA
         )
-        let pair = try await GatewayClient.nativePair(target: target, token: link.token, label: cleanName)
+        let pair = try await GatewayClient.nativePair(target: target, token: effectiveLink.token, label: cleanName)
 
-        if let expected = link.expectedInstanceId, pair.instanceId != expected {
+        if let expected = effectiveLink.expectedInstanceId, pair.instanceId != expected {
             throw GatewayError(code: "identity_mismatch")
         }
         if let caInstance = ca.instanceId, pair.instanceId != caInstance {
             throw GatewayError(code: "identity_mismatch")
         }
 
-        return PairedDevice.make(name: cleanName, link: link, pair: pair, ca: ca)
+        return PairedDevice.make(name: cleanName, link: effectiveLink, pair: pair, ca: ca)
     }
 }

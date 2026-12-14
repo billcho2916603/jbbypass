@@ -1,6 +1,12 @@
 import SwiftUI
 import WebKit
 
+private enum CompatibilityProbeState {
+    case checking
+    case ready
+    case unavailable
+}
+
 @MainActor
 struct WebScreen: View {
     @EnvironmentObject private var store: DeviceStore
@@ -12,6 +18,7 @@ struct WebScreen: View {
     @StateObject private var controller = DSHWebController()
     @State private var showClearConfirm = false
     @State private var allowUnsupportedWebKit = false
+    @State private var compatibilityState: CompatibilityProbeState = .checking
 
     var body: some View {
         Group {
@@ -32,11 +39,67 @@ struct WebScreen: View {
 
     private func content(device: PairedDevice) -> some View {
         Group {
-            if !PlatformCompatibility.isWebKitCompatible && !allowUnsupportedWebKit {
-                compatibilityGate(device: device)
+            if needsProxyProbe(device: device) && !allowUnsupportedWebKit {
+                switch compatibilityState {
+                case .checking:
+                    compatibilityCheckingView(device: device)
+                case .unavailable:
+                    compatibilityGate(device: device)
+                case .ready:
+                    browserContent(device: device)
+                }
             } else {
                 browserContent(device: device)
             }
+        }
+        .task(id: compatibilityTaskKey(device: device)) {
+            await checkCompatibilityIfNeeded(device: device)
+        }
+    }
+
+    private func needsProxyProbe(device: PairedDevice) -> Bool {
+        !PlatformCompatibility.isWebKitCompatible && device.port == PlatformCompatibility.defaultGatewayPort
+    }
+
+    private func compatibilityTaskKey(device: PairedDevice) -> String {
+        "\(device.id.uuidString)-\(device.port)-\(device.origin)-\(allowUnsupportedWebKit ? "force" : "auto")"
+    }
+
+    private func checkCompatibilityIfNeeded(device: PairedDevice) async {
+        guard needsProxyProbe(device: device), !allowUnsupportedWebKit else {
+            compatibilityState = .ready
+            return
+        }
+        compatibilityState = .checking
+        let proxyPort = await GatewayClient.probeCompatibilityProxy(host: device.host, expectedUpstreamOrigin: device.origin)
+        guard !Task.isCancelled else { return }
+        guard let proxyPort, store.switchPort(id: deviceID, port: proxyPort) != nil else {
+            compatibilityState = .unavailable
+            return
+        }
+        compatibilityState = .ready
+    }
+
+    private func compatibilityCheckingView(device: PairedDevice) -> some View {
+        ZStack {
+            AppBackgroundView()
+            VStack(spacing: 14) {
+                ProgressView()
+                Text("正在检测电脑端兼容代理")
+                    .font(.system(size: 18, weight: .semibold, design: .rounded))
+                    .foregroundStyle(.primary)
+                Text(device.displayAddress)
+                    .font(.system(size: 13, design: .monospaced))
+                    .foregroundStyle(.secondary)
+                    .lineLimit(2)
+                    .multilineTextAlignment(.center)
+                Text("iOS \(PlatformCompatibility.currentSystemVersion) 的网页内核低于 iOS 16.4，将自动尝试兼容代理端口 \(PlatformCompatibility.compatibilityProxyPort)。")
+                    .font(.footnote)
+                    .foregroundStyle(.tertiary)
+                    .multilineTextAlignment(.center)
+            }
+            .padding(24)
+            .frame(maxWidth: 460)
         }
     }
 
@@ -48,22 +111,23 @@ struct WebScreen: View {
                     Circle()
                         .fill(Color.appWarning.opacity(0.14))
                         .frame(width: 86, height: 86)
-                    Image(systemName: "exclamationmark.triangle.fill")
-                        .font(.system(size: 32, weight: .semibold))
+                    Image(systemName: "desktopcomputer")
+                        .font(.system(size: 30, weight: .semibold))
                         .foregroundStyle(Color.appWarning)
                 }
-                Text("需要更新 iPhone 系统")
+                Text("需要电脑端兼容代理")
                     .font(.system(size: 21, weight: .bold, design: .rounded))
                     .foregroundStyle(.primary)
-                Text("DSH 网页界面使用了 \(PlatformCompatibility.minimumWebKitDescription) 起才支持的脚本语法。当前系统为 iOS \(PlatformCompatibility.currentSystemVersion)，网页内核会在启动时报告 syntax_error。")
+                Text("当前系统为 iOS \(PlatformCompatibility.currentSystemVersion)，低于 DSH 网页界面要求的 \(PlatformCompatibility.minimumWebKitDescription)。请在电脑上启动 dsh-compat-proxy 兼容代理后重试。")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
 
                 VStack(alignment: .leading, spacing: 8) {
-                    Label("请升级到 \(PlatformCompatibility.minimumWebKitDescription) 或更新版本；升级后配对和电脑端授权都会保留。", systemImage: "arrow.up.circle")
-                    Label("若要保留当前系统，需要在电脑端为 DSH 前端脚本做旧 WebKit 兼容处理。", systemImage: "desktopcomputer")
+                    Label("检测地址：https://\(hostLiteral(device.host)):\(PlatformCompatibility.compatibilityProxyPort)", systemImage: "network")
+                    Label("兼容代理会把 DSH 前端脚本转换为旧 WebKit 可解析的语法，配对和令牌保持不变。", systemImage: "arrow.left.arrow.right")
+                    Label("如果代理已启动，请确认电脑防火墙放行 TCP \(PlatformCompatibility.compatibilityProxyPort) 入站。", systemImage: "lock.open")
                 }
                 .font(.footnote)
                 .foregroundStyle(.secondary)
@@ -77,16 +141,24 @@ struct WebScreen: View {
 
                 VStack(spacing: 10) {
                     Button {
-                        onReturnToDevices()
+                        compatibilityState = .checking
+                        Task { await checkCompatibilityIfNeeded(device: device) }
                     } label: {
-                        Text("返回设备列表")
+                        Label("重新检测兼容代理", systemImage: "arrow.clockwise")
                     }
                     .buttonStyle(PrimaryActionButtonStyle())
 
                     Button {
                         allowUnsupportedWebKit = true
                     } label: {
-                        Text("仍然尝试打开")
+                        Text("仍然尝试直连")
+                    }
+                    .buttonStyle(SecondaryActionButtonStyle())
+
+                    Button {
+                        onReturnToDevices()
+                    } label: {
+                        Text("返回设备列表")
                     }
                     .buttonStyle(SecondaryActionButtonStyle())
                 }

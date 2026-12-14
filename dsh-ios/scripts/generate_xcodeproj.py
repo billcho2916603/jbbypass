@@ -183,7 +183,7 @@ COMMON_PROJECT = """\t\t\t\tALWAYS_SEARCH_USER_PATHS = NO;
 COMMON_TARGET = """\t\t\t\tASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 \t\t\t\tASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 \t\t\t\tCODE_SIGN_STYLE = Automatic;
-\t\t\t\tCURRENT_PROJECT_VERSION = 2;
+\t\t\t\tCURRENT_PROJECT_VERSION = 3;
 \t\t\t\tDEVELOPMENT_TEAM = "";
 \t\t\t\tENABLE_PREVIEWS = YES;
 \t\t\t\tGENERATE_INFOPLIST_FILE = NO;
@@ -193,7 +193,7 @@ COMMON_TARGET = """\t\t\t\tASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 \t\t\t\t\t"$(inherited)",
 \t\t\t\t\t"@executable_path/Frameworks",
 \t\t\t\t);
-\t\t\t\tMARKETING_VERSION = 1.1.0;
+\t\t\t\tMARKETING_VERSION = 1.2.0;
 \t\t\t\tPRODUCT_BUNDLE_IDENTIFIER = com.yg.dshmobile;
 \t\t\t\tPRODUCT_NAME = "$(TARGET_NAME)";
 \t\t\t\tSUPPORTED_PLATFORMS = "iphoneos iphonesimulator";

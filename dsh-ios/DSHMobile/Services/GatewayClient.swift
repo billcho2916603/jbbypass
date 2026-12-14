@@ -136,6 +136,53 @@ enum GatewayClient {
         return CAFetchResult(caDER: data, instanceId: fingerprint, usesPinnedCA: true)
     }
 
+    // MARK: - Compatibility proxy discovery
+
+    private static func normalizedOriginKey(_ value: String) -> String {
+        guard let components = URLComponents(string: value), let host = components.host else {
+            return value.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+        }
+        return originString(scheme: "https", host: normalizedHostKey(host), port: effectivePort(components.port))
+    }
+
+    /// Probes the computer-side legacy WebKit compatibility proxy on port 3444.
+    /// Only returns a port when the health marker is present AND it forwards to the
+    /// expected gateway origin. The connection is a bootstrap probe (the proxy uses
+    /// the same private CA that pairing later pins by instanceId).
+    static func probeCompatibilityProxy(host: String, expectedUpstreamOrigin: String) async -> Int? {
+        let proxyPort = PlatformCompatibility.compatibilityProxyPort
+        let hostKey = normalizedHostKey(host)
+        guard let url = URL(string: "https://\(hostLiteral(hostKey)):\(proxyPort)/__dsh_compat_proxy__/health") else {
+            return nil
+        }
+        let delegate = GatewayURLSessionDelegate(host: hostKey, port: proxyPort, pinnedCADER: nil, bootstrap: true)
+        let session = makeSession(delegate: delegate, timeout: 3)
+        defer { session.finishTasksAndInvalidate() }
+
+        var request = URLRequest(url: url)
+        request.httpMethod = "GET"
+        request.cachePolicy = .reloadIgnoringLocalCacheData
+        request.timeoutInterval = 3
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        request.setValue("no-store", forHTTPHeaderField: "Cache-Control")
+        request.setValue(userAgent, forHTTPHeaderField: "User-Agent")
+
+        do {
+            let (data, response) = try await session.data(for: request)
+            guard let http = response as? HTTPURLResponse, http.statusCode == 200, data.count <= 4096,
+                  let info = try? JSONDecoder().decode(CompatibilityProxyInfo.self, from: data),
+                  info.ok,
+                  info.service == PlatformCompatibility.compatibilityProxyService,
+                  let upstream = info.upstreamOrigin,
+                  normalizedOriginKey(upstream) == normalizedOriginKey(expectedUpstreamOrigin) else {
+                return nil
+            }
+            return proxyPort
+        } catch {
+            return nil
+        }
+    }
+
     // MARK: - Native auth API
 
     static func nativePair(target: GatewayTarget, token: String, label: String) async throws -> NativePairResponse {

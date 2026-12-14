@@ -60,6 +60,21 @@ struct PairingLink: Identifiable, Equatable {
         if preferPinnedCA { return "自动校验（优先固定私有 CA）" }
         return "系统 HTTPS 信任"
     }
+
+    /// Returns a copy that reaches the same gateway through another port (compatibility proxy).
+    func withPort(_ newPort: Int) -> PairingLink {
+        guard newPort != port else { return self }
+        return PairingLink(
+            origin: originString(scheme: "https", host: host, port: newPort),
+            host: host,
+            port: newPort,
+            token: token,
+            expectedInstanceId: expectedInstanceId,
+            requiresPinnedCA: requiresPinnedCA,
+            preferPinnedCA: preferPinnedCA,
+            rawValue: rawValue
+        )
+    }
 }
 
 enum PairingLinkParser {
