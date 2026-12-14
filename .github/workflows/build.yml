@@ -1,0 +1,25 @@
+name: build-jbbypass
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show SDK
+        run: xcrun --sdk iphoneos --show-sdk-version
+
+      - name: Compile dylib
+        run: |
+          xcrun -sdk iphoneos clang -arch arm64e -arch arm64 -shared -fobjc-arc -miphoneos-version-min=15.0 -install_name @rpath/jbbypass.dylib -o jbbypass.dylib jbbypass.m -framework Foundation
+          lipo -info jbbypass.dylib
+          ls -lh jbbypass.dylib
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jbbypass-dylib
+          path: jbbypass.dylib
