@@ -175,8 +175,26 @@ static void dump_req(NSURLRequest *req, const char *tag) {
     NSData *b = req.HTTPBody;
     if (b.length) {
         NSString *s = [[NSString alloc] initWithData:b encoding:NSUTF8StringEncoding];
-        if (s) NSLog(@"[SNIFF-NET-B] %@", s);
-        else NSLog(@"[SNIFF-NET-B] <%lu bytes binary>", (unsigned long)b.length);
+        if (s) {
+            NSUInteger len = s.length;
+            if (len <= 400) {
+                NSLog(@"[SNIFF-NET-B] %@", s);
+            } else {
+                for (NSUInteger i = 0; i < len; i += 400) {
+                    NSUInteger n = MIN((NSUInteger)400, len - i);
+                    NSString *chunk = [s substringWithRange:NSMakeRange(i, n)];
+                    NSLog(@"[SNIFF-NET-B%04lu] %@", (unsigned long)i, chunk);
+                }
+                NSLog(@"[SNIFF-NET-BEND] total=%lu", (unsigned long)len);
+            }
+        } else {
+            NSLog(@"[SNIFF-NET-B] <%lu bytes binary>", (unsigned long)b.length);
+            NSString *b64 = [b base64EncodedStringWithOptions:0];
+            for (NSUInteger i = 0; i < b64.length; i += 400) {
+                NSUInteger n = MIN((NSUInteger)400, b64.length - i);
+                NSLog(@"[SNIFF-NET-B64%04lu] %@", (unsigned long)i, [b64 substringWithRange:NSMakeRange(i, n)]);
+            }
+        }
     }
 }
 
