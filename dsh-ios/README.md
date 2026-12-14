@@ -6,11 +6,14 @@
 
 ## 已构建产物（GitHub Actions）
 
-- **发布页**：<https://github.com/billcho2916603/jbbypass/releases/tag/dsh-ios-v1.0.0>
-- **直接下载未签名 IPA**：<https://github.com/billcho2916603/jbbypass/releases/download/dsh-ios-v1.0.0/DSHMobile-unsigned.ipa>
-- **成功构建记录**：[Build DSH iOS unsigned IPA #49321135749](https://github.com/billcho2916603/jbbypass/actions/runs/49321135749)（Xcode 16.4 / iOS SDK 18.5，arm64，最低 iOS 16.0）
-- **IPA 信息**：1,432,862 字节；SHA-256 `34e08876e6b65e1dd01898f0de509436f2a8cc605bebd8a8157924436161e304`
+- **最新发布页（v1.1.0）**：<https://github.com/billcho2916603/jbbypass/releases/tag/dsh-ios-v1.1.0>
+- **直接下载未签名 IPA**：<https://github.com/billcho2916603/jbbypass/releases/download/dsh-ios-v1.1.0/DSHMobile-unsigned.ipa>
+- **成功构建记录**：[Build DSH iOS unsigned IPA #49326126270](https://github.com/billcho2916603/jbbypass/actions/runs/49326126270)（Xcode 16.4 / iOS SDK 18.5，arm64，最低 iOS 16.0）
+- **IPA 信息**：1,445,456 字节；版本 `1.1.0 (2)`；SHA-256 `7fce0af61e50c1a2a2e728bda92a1111cf483e4aee9aedfe51013b7f84d4e1d9`
 - **仓库位置**：`dsh-ios/`；自动构建工作流位于仓库根目录 `.github/workflows/build-dsh-ios.yml`
+- **旧版本**：<https://github.com/billcho2916603/jbbypass/releases/tag/dsh-ios-v1.0.0>
+
+> **v1.1.0 新增**：网页界面要求 iOS / iPadOS **16.4+**（DSH 前端脚本使用正则后行断言与 class 静态初始化块）。系统低于 16.4 时，App 会在打开电脑前直接显示版本要求；设置页也会显示「网页内核要求 / 当前系统」。配对记录与电脑端授权在系统升级后保留。
 
 > 该 IPA 未签名：普通设备需用 Sideloadly / AltStore 等以你的 Apple ID 重签后安装；TrollStore 设备可直接导入。
 
