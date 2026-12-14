@@ -19,8 +19,8 @@ static void logLong(NSString *tag, NSString *s) {
     if (s == nil) { NSLog(@"[Q] %@ (nil)", tag); return; }
     NSUInteger len = s.length;
     NSLog(@"[Q] %@ len=%lu", tag, (unsigned long)len);
-    for (NSUInteger i = 0; i < len; i += 32) {
-        NSUInteger n = MIN((NSUInteger)32, len - i);
+    for (NSUInteger i = 0; i < len; i += 20) {
+        NSUInteger n = MIN((NSUInteger)20, len - i);
         NSLog(@"[Q] %@ %lu %@", tag, (unsigned long)i, [s substringWithRange:NSMakeRange(i, n)]);
     }
 }
