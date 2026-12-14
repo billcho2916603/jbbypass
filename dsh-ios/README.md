@@ -52,6 +52,7 @@ dsh-ios/
 │   ├── Views/                      # 设备列表、添加/扫码/确认配对、网页容器、设置、主题
 │   └── Resources/                  # Info.plist、bridge.js、websocket-shim.js、Assets.xcassets
 ├── docs/PROTOCOL.md                # 协议、Android 对照、安全模型与实测记录
+├── compat-proxy/                   # 旧 iOS（16.0–16.3）WebKit 兼容代理（Node）
 ├── scripts/
 │   ├── build-ipa.sh                # macOS 构建未签名 IPA
 │   ├── generate_assets.py          # 重新生成图标/启动图/颜色资源
@@ -64,12 +65,25 @@ dsh-ios/
 ## 系统要求
 
 - iOS / iPadOS **16.0+**
-- 构建：macOS + **Xcode 15 或更新**（CI 使用 `macos-15`）
+  - DSH 网页界面原生需要 **iOS / iPadOS 16.4+** 的 WebKit；
+  - iOS 16.0–16.3（例如为 TrollStore 停在 16.1）使用 App v1.2.0 的**电脑端兼容代理模式**，见下文与 [compat-proxy/README.md](compat-proxy/README.md)。
+- 构建：macOS + **Xcode 15 或更新**（CI 使用 `macos-26-intel`；macOS runner 紧张时也可换成可用的 macOS 标签）
 - 电脑端：运行 DeepSeek Harness，并安装/启用 `dsh-mobile` 插件（提供 `native-pair/native-renew/native-probe` 的版本；已在 **0.8.11** 上实测）
 - 可用通道：
   - 局域网访问（电脑端「移动访问 → 局域网访问」开启）
   - 远程通道（cloudflared / cpolar / Tailscale Funnel / 自建 FRP / 自有反向代理等，生成配对二维码或复制配对链接）
   - 自建私有 CA 入口（对应 `dsh2.` / 私有 CA 二维码）
+
+## 旧 iOS（16.0–16.3）兼容模式
+
+DSH 从 dsh-mobile 0.8.x 起的前端脚本包含两类需要 Safari 16.4 才能解析的语法：正则后行断言 `(?<=…)`/`(?<!…)` 与 class `static { … }` 初始化块。iOS 16.1 的 WebKit 会直接抛出 `SyntaxError`，页面只能显示 `DSH 未能启动 · syntax_error`。App 无法替换系统 WebKit，因此由电脑端做兼容转换：
+
+1. 在电脑上运行 [compat-proxy/proxy.cjs](compat-proxy/proxy.cjs)（Node 20+，默认监听 `https://0.0.0.0:3444`）。它使用 DSH 移动网关现有 TLS 证书，因此手机端 CA 固定仍然有效。
+2. 代理用 `esbuild`（`safari16.0` 目标）降级静态块，并把后行断言正则替换为运行时兼容包装 `__dshCompatRegExp`（`compat-regexp.js`，覆盖 DSH 中实际出现的全部四种模式）。
+3. 代理改写 `Host`/`Origin`/`Referer` 和响应中的网关地址，WebSocket 原始隧道透传同样改写 Origin。
+4. **App v1.2.0** 在 iOS < 16.4 时会自动探测 `https://电脑:3444/__dsh_compat_proxy__/health`：探测成功后，已配对设备的端口从 3443 自动切到 3444（令牌、CA 不变）；新配对也会自动走 3444。探测失败时显示「需要电脑端兼容代理」并可点「重新检测」。iOS 16.4+ 继续直连 3443。
+
+Windows 快速启动/自动启动与防火墙、详细原理与验证记录见 [compat-proxy/README.md](compat-proxy/README.md)。
 
 ## 构建与安装
 
