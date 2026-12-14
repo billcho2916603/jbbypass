@@ -9,20 +9,36 @@ on:
 
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
+      - name: Install toolchain
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq clang lld git-lfs
+          clang --version
+          git lfs install
+
+      - name: Fetch iOS SDK
+        run: |
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/theos/sdks.git sdk
+          cd sdk
+          git sparse-checkout set iPhoneOS16.5.sdk
+          git lfs pull
+          du -sh iPhoneOS16.5.sdk
+          ls iPhoneOS16.5.sdk | head
+
       - name: Compile DeviceSpoof.dylib (arm64 iOS 15.0+)
         run: |
-          xcrun -sdk iphoneos clang -arch arm64 -miphoneos-version-min=15.0 \
+          SDK="$PWD/sdk/iPhoneOS16.5.sdk"
+          clang -target arm64-apple-ios15.0 -isysroot "$SDK" \
             -dynamiclib -O2 -Wall \
             -install_name @rpath/DeviceSpoof.dylib \
-            device-spoof/DeviceSpoof.c -o DeviceSpoof.dylib
-          codesign -f -s - DeviceSpoof.dylib
+            -o DeviceSpoof.dylib device-spoof/DeviceSpoof.c \
+            -fuse-ld=lld
           file DeviceSpoof.dylib
-          otool -L DeviceSpoof.dylib
-          codesign -dv --verbose=2 DeviceSpoof.dylib
+          ls -lh DeviceSpoof.dylib
 
       - name: Upload DeviceSpoof.dylib artifact
         uses: actions/upload-artifact@v4
