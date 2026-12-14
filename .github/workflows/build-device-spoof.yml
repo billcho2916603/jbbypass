@@ -1,0 +1,32 @@
+name: Build DeviceSpoof dylib
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'device-spoof/**'
+      - '.github/workflows/build-device-spoof.yml'
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compile DeviceSpoof.dylib (arm64 iOS 15.0+)
+        run: |
+          xcrun -sdk iphoneos clang -arch arm64 -miphoneos-version-min=15.0 \
+            -dynamiclib -O2 -Wall \
+            -install_name @rpath/DeviceSpoof.dylib \
+            device-spoof/DeviceSpoof.c -o DeviceSpoof.dylib
+          codesign -f -s - DeviceSpoof.dylib
+          file DeviceSpoof.dylib
+          otool -L DeviceSpoof.dylib
+          codesign -dv --verbose=2 DeviceSpoof.dylib
+
+      - name: Upload DeviceSpoof.dylib artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: DeviceSpoof-dylib
+          path: DeviceSpoof.dylib
+          retention-days: 7
