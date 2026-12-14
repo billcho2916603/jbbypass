@@ -16,7 +16,7 @@
 #include <sys/sysctl.h>
 #include <dlfcn.h>
 
-#define T_MACHINE "iPhone15,3"
+#define T_MACHINE "iPhone19,3"
 #define T_MODEL   "D74AP"
 #define T_TARGET  "t8120"
 
