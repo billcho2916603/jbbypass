@@ -1,0 +1,46 @@
+name: Build Probe dylib
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'probe/**'
+      - '.github/workflows/build-probe.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install toolchain
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq clang lld git-lfs
+          clang --version
+          git lfs install
+
+      - name: Fetch iOS SDK
+        run: |
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/theos/sdks.git sdk
+          cd sdk
+          git sparse-checkout set iPhoneOS16.5.sdk
+          git lfs pull
+          du -sh iPhoneOS16.5.sdk
+
+      - name: Compile Probe.dylib
+        run: |
+          SDK="$PWD/sdk/iPhoneOS16.5.sdk"
+          clang -target arm64-apple-ios15.0 -isysroot "$SDK" \
+            -dynamiclib -O2 -Wall \
+            -install_name @rpath/Probe.dylib \
+            -o Probe.dylib probe/Probe.c \
+            -fuse-ld=lld
+          file Probe.dylib
+          ls -lh Probe.dylib
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Probe-dylib
+          path: Probe.dylib
+          retention-days: 7
