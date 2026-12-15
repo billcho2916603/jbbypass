@@ -12,8 +12,8 @@
 - **IPA 信息**：1,502,491 字节；版本 `1.3.2 (6)`；SHA-256 `6e3f226c0c87d1f0b963bf35e0eaff57e0ecd67226ac986cd9536b99986cbe90`
 - **仓库位置**：`dsh-ios/`；自动构建工作流位于仓库根目录 `.github/workflows/build-dsh-ios.yml`
 - **旧版本**：<https://github.com/billcho2916603/jbbypass/releases/tag/dsh-ios-v1.3.1>（键盘动画/120Hz/焦点遍历优化）；<https://github.com/billcho2916603/jbbypass/releases/tag/dsh-ios-v1.3.0>（首个键盘修复版）；<https://github.com/billcho2916603/jbbypass/releases/tag/dsh-ios-v1.2.0>（旧 iOS 兼容代理 + URL/CSRF/WebSocket 修复）；<https://github.com/billcho2916603/jbbypass/releases/tag/dsh-ios-v1.1.0>（只显示系统版本提示）
-- **NAS 副本（home/DSH-iOS）**：`DSHMobile-v1.3.2-unsigned.ipa`（配套校验文件 `DSHMobile-v1.3.2-unsigned.ipa.sha256`）；v1.3.0/v1.3.1 文件保留用于回退
-- **文件命名约定**：每次传入 NAS 的安装包统一命名为 `DSHMobile-v<版本>-unsigned.ipa`，校验文件同名加 `.sha256`；README 保持原名。
+- **NAS 副本（home/DSH-iOS）**：`DSHMobile-v1.3.2-unsigned.ipa`（配套校验文件 `DSHMobile-v1.3.2-unsigned.ipa.sha256`）
+- **文件命名与保留约定**：每次传入 NAS 的安装包统一命名为 `DSHMobile-v<版本>-unsigned.ipa`，校验文件同名加 `.sha256`；README 保持原名。NAS 只保留最近两个版本（当前为 v1.3.2 与 v1.3.1），每次上传后运行 `scripts/prune-nas-releases.ps1` 清理旧版本（`powershell -ExecutionPolicy Bypass -File scripts/prune-nas-releases.ps1`）。
 
 > **v1.3.2 新增：长会话键盘聚焦优化**。新会话不卡、长会话点输入框卡，说明瓶颈是 iOS WebKit 聚焦输入框时遍历大量已渲染 DOM。本版在 `pointerdown/touchstart` 时把完全位于会话可视区外的块设为固定外框高度并隐藏其内部子节点，保留可见内容与滚动位置；键盘动画完成或 3 秒兜底后恢复；只对超过 3500 个节点的长页面生效。配合 v1.3.1 的键盘动画后置适配、根视图忽略键盘安全区和 120Hz 设置，进一步缩短键盘出现前的焦点处理时间。
 
