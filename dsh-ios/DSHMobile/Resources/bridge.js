@@ -243,6 +243,109 @@
     style.textContent = 'svg[data-dsh-icon-sprite]{display:none!important}';
     document.head.appendChild(style);
   };
+  // Long conversations make iOS WebKit walk every rendered focusable node before it
+  // animates the keyboard in. On a composer tap, temporarily collapse the descendants of
+  // completely off-screen conversation blocks while preserving each block's outer height
+  // (so scroll position and the visible conversation do not move). The collapse is removed
+  // as soon as the keyboard has settled, or after a short safety timeout.
+  const IOS_FOCUS_FROZEN_STYLE_ID = 'dsh-ios-focus-freeze-style';
+  let frozenConversationItems = [];
+  let frozenRestoreTimer = 0;
+  const ensureFocusFreezeStyle = () => {
+    if (document.getElementById(IOS_FOCUS_FROZEN_STYLE_ID) || !document.head) return;
+    const style = document.createElement('style');
+    style.id = IOS_FOCUS_FROZEN_STYLE_ID;
+    style.textContent = '.dsh-ios-focus-frozen>*{display:none!important}';
+    document.head.appendChild(style);
+  };
+  const restoreOffscreenConversation = () => {
+    if (frozenRestoreTimer) {
+      window.clearTimeout(frozenRestoreTimer);
+      frozenRestoreTimer = 0;
+    }
+    for (const record of frozenConversationItems) {
+      const el = record.el;
+      el.classList.remove('dsh-ios-focus-frozen');
+      const restore = (prop, value, priority) => {
+        if (value) el.style.setProperty(prop, value, priority || '');
+        else el.style.removeProperty(prop);
+      };
+      restore('height', record.height, record.heightPriority);
+      restore('overflow', record.overflow, record.overflowPriority);
+      restore('box-sizing', record.boxSizing, record.boxSizingPriority);
+    }
+    frozenConversationItems = [];
+  };
+  const freezeOffscreenConversation = () => {
+    if (frozenConversationItems.length) return;
+    if (document.getElementsByTagName('*').length < 3500) return;
+    const nativeKeyboard = window.__DSH_MOBILE_KEYBOARD_STATE__;
+    if (nativeKeyboard && nativeKeyboard.imeVisible === true) return;
+    const viewport = window.visualViewport;
+    if (!nativeKeyboard && viewport && window.innerHeight - viewport.height > 120) return;
+    const rootScroller = document.querySelector('[data-conversation-scroll]');
+    if (!rootScroller) return;
+    const scrollCandidates = [rootScroller, ...rootScroller.querySelectorAll('.V4vHZW_scroll')];
+    const scroller = scrollCandidates.find(el => el && el.scrollHeight > el.clientHeight + 40) || rootScroller;
+    const view = scroller.getBoundingClientRect();
+    const flowSlots = [...scroller.querySelectorAll('[data-slot="conversation.chat.flow"]')];
+    let candidates = [];
+    if (flowSlots.length) {
+      const seen = new Set();
+      for (const slot of flowSlots) {
+        for (const child of slot.children) {
+          if (!seen.has(child)) {
+            seen.add(child);
+            candidates.push(child);
+          }
+        }
+      }
+    } else {
+      candidates = [...scroller.querySelectorAll('.V4vHZW_flowItem')];
+    }
+    if (!candidates.length) return;
+    const margin = 80;
+    const toFreeze = [];
+    for (const item of candidates) {
+      if (!(item instanceof HTMLElement)) continue;
+      const rect = item.getBoundingClientRect();
+      if (rect.height <= 0) continue;
+      if (rect.bottom < view.top - margin || rect.top > view.bottom + margin) {
+        toFreeze.push({ item, rectHeight: rect.height });
+      }
+    }
+    if (!toFreeze.length) return;
+    ensureFocusFreezeStyle();
+    // Batch reads above, writes below, so this pointerdown handler does not interleave
+    // layout reads with style mutation.
+    for (const entry of toFreeze) {
+      const el = entry.item;
+      frozenConversationItems.push({
+        el,
+        height: el.style.getPropertyValue('height'),
+        heightPriority: el.style.getPropertyPriority('height'),
+        overflow: el.style.getPropertyValue('overflow'),
+        overflowPriority: el.style.getPropertyPriority('overflow'),
+        boxSizing: el.style.getPropertyValue('box-sizing'),
+        boxSizingPriority: el.style.getPropertyPriority('box-sizing')
+      });
+      el.classList.add('dsh-ios-focus-frozen');
+      el.style.setProperty('box-sizing', 'border-box', 'important');
+      el.style.setProperty('height', Math.round(entry.rectHeight) + 'px', 'important');
+      el.style.setProperty('overflow', 'hidden', 'important');
+    }
+    frozenRestoreTimer = window.setTimeout(restoreOffscreenConversation, 3000);
+  };
+  window.__DSH_IOS_KEYBOARD_SETTLED__ = restoreOffscreenConversation;
+  const onComposerIntent = event => {
+    const target = event.target instanceof Element ? event.target : null;
+    if (target === null) return;
+    if (target.closest('[data-composer-card],[data-composer-input],[data-composer-seat]') === null) return;
+    freezeOffscreenConversation();
+  };
+  document.addEventListener('pointerdown', onComposerIntent, { capture: true, passive: true });
+  document.addEventListener('touchstart', onComposerIntent, { capture: true, passive: true });
+
   let iosKeyboardShell = null;
   let lastIosKeyboard = null;
   const clearIosKeyboardViewport = () => {

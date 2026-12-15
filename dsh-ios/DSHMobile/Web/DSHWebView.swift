@@ -309,7 +309,7 @@ final class DSHWebCoordinator: NSObject, WKScriptMessageHandler, WKNavigationDel
         let overlap = String(format: "%.2f", locale: Locale(identifier: "en_US_POSIX"), keyboardOverlapPoints)
         let viewHeight = String(format: "%.2f", locale: Locale(identifier: "en_US_POSIX"), keyboardWebViewHeightPoints)
         let visible = keyboardOverlapPoints > 1 ? "true" : "false"
-        let script = "window.__DSH_IOS_SET_KEYBOARD_VIEWPORT__ && window.__DSH_IOS_SET_KEYBOARD_VIEWPORT__(\(overlap), \(viewHeight), \(visible));"
+        let script = "window.__DSH_IOS_SET_KEYBOARD_VIEWPORT__ && window.__DSH_IOS_SET_KEYBOARD_VIEWPORT__(\(overlap), \(viewHeight), \(visible)); window.__DSH_IOS_KEYBOARD_SETTLED__ && window.__DSH_IOS_KEYBOARD_SETTLED__();"
         webView.evaluateJavaScript(script, completionHandler: nil)
     }
 
