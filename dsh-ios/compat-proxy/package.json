@@ -1,0 +1,15 @@
+{
+  "name": "dsh-mobile-compat-proxy",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Legacy WebKit compatibility reverse proxy for DSH Mobile (iOS 16.0-16.3)",
+  "main": "proxy.cjs",
+  "scripts": {
+    "start": "node proxy.cjs",
+    "test": "node test-regexp.cjs"
+  },
+  "dependencies": {
+    "acorn": "^8.15.0",
+    "esbuild": "0.25.0"
+  }
+}

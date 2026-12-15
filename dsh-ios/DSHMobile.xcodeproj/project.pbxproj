@@ -1,0 +1,471 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		AC393890DECDC99D11979FB1 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17C122673716B478E52682D6 /* AppDelegate.swift */; };
+		3BF06D2CB898D1CD7DA876C7 /* DSHMobileApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD5F803E2B8A4CD0E6ACB316 /* DSHMobileApp.swift */; };
+		72EA0DB82AE70FC5D0FBA303 /* GatewayProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6320BB5B4EC5373172A2147 /* GatewayProtocol.swift */; };
+		08D0C3183B69F36550A9F874 /* ModelSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57F0F7B63692906EA28BB463 /* ModelSupport.swift */; };
+		4077F64B276B44C4C15B8F93 /* PairedDevice.swift in Sources */ = {isa = PBXBuildFile; fileRef = 599497CAF0553894B7461069 /* PairedDevice.swift */; };
+		61961018C86458D82CE0A335 /* PairingLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0CCB151540CBED19AA3AA0A6 /* PairingLink.swift */; };
+		44A3ECB25DFEC99439571869 /* DeviceStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 886290EB641E4D9A94AC2D5B /* DeviceStore.swift */; };
+		EE42C3B023B344F49A3A576A /* GatewayClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A15B0DA39F01B4FFB09C3B5 /* GatewayClient.swift */; };
+		41298DC99DD9E8E7ABEE3E41 /* KeychainStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92FBF8F4516A0AC627197D03 /* KeychainStore.swift */; };
+		EE8CE17D5A4B449AB94E6AAD /* LANDiscovery.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70C21EE57A9733F7329D1C04 /* LANDiscovery.swift */; };
+		2415D9AB64DCAF2DCC419C51 /* NotificationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14D60719B6406E80601D2E8F /* NotificationManager.swift */; };
+		C91036ED81B6DAC62E3C4780 /* NotificationRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = F31C710E458FDBDCD9D6DDA0 /* NotificationRouter.swift */; };
+		93CD0BCDFFB1B31F9740A13F /* PairingService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 846704BF5EAC244FEAE80E07 /* PairingService.swift */; };
+		EE1D943E3F75FAED1DCC2D56 /* PlatformCompatibility.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B51C6769C798101617DCE73 /* PlatformCompatibility.swift */; };
+		FECD2F7D11F80499AD0DD6E9 /* SessionRenewer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71E3E2885A3B3FAC8A5FDBB5 /* SessionRenewer.swift */; };
+		7FF6916FB0C191795909284C /* TLSVerifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7F8460CFE2929A796E7BBA2 /* TLSVerifier.swift */; };
+		B30EBF3DA61ED6E28A3A3AEE /* UIKitHelpers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5472A07902502B478BBC4D77 /* UIKitHelpers.swift */; };
+		5F459082D368226F890C25D4 /* WebCookieBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 292F22BA5C605557ACA550A1 /* WebCookieBridge.swift */; };
+		394D849187E15C67A6869A7D /* DSHWebController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69C1DEBD0E8D3CF188F7DDA3 /* DSHWebController.swift */; };
+		0CEC4CFC2057D37DBEDAF9BE /* DSHWebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EF088A7AF1203FB3D757337 /* DSHWebView.swift */; };
+		4CF45CF8BCDD956BF09E7909 /* NativePickers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74BEB90F09A541496E7075B6 /* NativePickers.swift */; };
+		A92FC21A35932CD99A14711B /* NativeWebSocketBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6A529AB18F14346FEB6352E /* NativeWebSocketBridge.swift */; };
+		8DB8DBF4FB1F2ABFE6EF3F54 /* AddDeviceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A44533C74C8E98AFAECADC7B /* AddDeviceView.swift */; };
+		377AFF4EC52839FFAAB874E8 /* DeviceCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A7C4618894B8F4E5FCAF6C2 /* DeviceCardView.swift */; };
+		748B9A90AF1EC0048FC78BA2 /* DeviceListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D019F79DC405BE33E06B81B5 /* DeviceListView.swift */; };
+		1330E10C5D5FDF9D1F890DE5 /* PairingConfirmView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76608058A410B0215EF25B66 /* PairingConfirmView.swift */; };
+		B03EADEF867AA3B71EBEE60D /* QRScannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E3CEB73AAE5C824142009B6 /* QRScannerView.swift */; };
+		026C33B68E985BB11C1020A9 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C01BEE71DBE337B81B273DA /* RootView.swift */; };
+		A5A29A962759014B21C09562 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 240DC518C27AB3C0591EED74 /* SettingsView.swift */; };
+		2D4F42B9B111BB811B1500A1 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 578EC2AF809C2A780FDB7F98 /* Theme.swift */; };
+		2129360A495BFD2A166A56AC /* WebScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D965E6F96A6E07A66B358C1 /* WebScreen.swift */; };
+		6B0F57ADDA3D23D9B1443FD3 /* bridge.js in Resources */ = {isa = PBXBuildFile; fileRef = 378D8B6A7EAC568F77476DAB /* bridge.js */; };
+		5B0B1B7D9ABBBF06BF4972D6 /* websocket-shim.js in Resources */ = {isa = PBXBuildFile; fileRef = DB066DF11DFA4BA0B47294C2 /* websocket-shim.js */; };
+		B442285392236BE80533E31D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 004A1484683F0B0C352B731F /* Assets.xcassets */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		17C122673716B478E52682D6 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppDelegate.swift"; sourceTree = "<group>"; };
+		DD5F803E2B8A4CD0E6ACB316 /* DSHMobileApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DSHMobileApp.swift"; sourceTree = "<group>"; };
+		F6320BB5B4EC5373172A2147 /* GatewayProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GatewayProtocol.swift"; sourceTree = "<group>"; };
+		57F0F7B63692906EA28BB463 /* ModelSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "ModelSupport.swift"; sourceTree = "<group>"; };
+		599497CAF0553894B7461069 /* PairedDevice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PairedDevice.swift"; sourceTree = "<group>"; };
+		0CCB151540CBED19AA3AA0A6 /* PairingLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PairingLink.swift"; sourceTree = "<group>"; };
+		886290EB641E4D9A94AC2D5B /* DeviceStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DeviceStore.swift"; sourceTree = "<group>"; };
+		2A15B0DA39F01B4FFB09C3B5 /* GatewayClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "GatewayClient.swift"; sourceTree = "<group>"; };
+		92FBF8F4516A0AC627197D03 /* KeychainStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "KeychainStore.swift"; sourceTree = "<group>"; };
+		70C21EE57A9733F7329D1C04 /* LANDiscovery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "LANDiscovery.swift"; sourceTree = "<group>"; };
+		14D60719B6406E80601D2E8F /* NotificationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "NotificationManager.swift"; sourceTree = "<group>"; };
+		F31C710E458FDBDCD9D6DDA0 /* NotificationRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "NotificationRouter.swift"; sourceTree = "<group>"; };
+		846704BF5EAC244FEAE80E07 /* PairingService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PairingService.swift"; sourceTree = "<group>"; };
+		4B51C6769C798101617DCE73 /* PlatformCompatibility.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PlatformCompatibility.swift"; sourceTree = "<group>"; };
+		71E3E2885A3B3FAC8A5FDBB5 /* SessionRenewer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SessionRenewer.swift"; sourceTree = "<group>"; };
+		B7F8460CFE2929A796E7BBA2 /* TLSVerifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TLSVerifier.swift"; sourceTree = "<group>"; };
+		5472A07902502B478BBC4D77 /* UIKitHelpers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UIKitHelpers.swift"; sourceTree = "<group>"; };
+		292F22BA5C605557ACA550A1 /* WebCookieBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WebCookieBridge.swift"; sourceTree = "<group>"; };
+		69C1DEBD0E8D3CF188F7DDA3 /* DSHWebController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DSHWebController.swift"; sourceTree = "<group>"; };
+		5EF088A7AF1203FB3D757337 /* DSHWebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DSHWebView.swift"; sourceTree = "<group>"; };
+		74BEB90F09A541496E7075B6 /* NativePickers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "NativePickers.swift"; sourceTree = "<group>"; };
+		C6A529AB18F14346FEB6352E /* NativeWebSocketBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "NativeWebSocketBridge.swift"; sourceTree = "<group>"; };
+		A44533C74C8E98AFAECADC7B /* AddDeviceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AddDeviceView.swift"; sourceTree = "<group>"; };
+		9A7C4618894B8F4E5FCAF6C2 /* DeviceCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DeviceCardView.swift"; sourceTree = "<group>"; };
+		D019F79DC405BE33E06B81B5 /* DeviceListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DeviceListView.swift"; sourceTree = "<group>"; };
+		76608058A410B0215EF25B66 /* PairingConfirmView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PairingConfirmView.swift"; sourceTree = "<group>"; };
+		7E3CEB73AAE5C824142009B6 /* QRScannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "QRScannerView.swift"; sourceTree = "<group>"; };
+		2C01BEE71DBE337B81B273DA /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RootView.swift"; sourceTree = "<group>"; };
+		240DC518C27AB3C0591EED74 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SettingsView.swift"; sourceTree = "<group>"; };
+		578EC2AF809C2A780FDB7F98 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Theme.swift"; sourceTree = "<group>"; };
+		8D965E6F96A6E07A66B358C1 /* WebScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WebScreen.swift"; sourceTree = "<group>"; };
+		D17D6A8931FB205EC1950965 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Info.plist"; sourceTree = "<group>"; };
+		378D8B6A7EAC568F77476DAB /* bridge.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = "bridge.js"; sourceTree = "<group>"; };
+		DB066DF11DFA4BA0B47294C2 /* websocket-shim.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = "websocket-shim.js"; sourceTree = "<group>"; };
+		004A1484683F0B0C352B731F /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Assets.xcassets"; sourceTree = "<group>"; };
+		8FB799B4FF35DC16AA96ADCC /* DSHMobile.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DSHMobile.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		7762CE84E2E59A4EBF229F63 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		E49F9358C7DE1C27E994CE1B = {
+			isa = PBXGroup;
+			children = (
+				E772FAAA75E0FAE0F02ADB49 /* DSHMobile */,
+				AA0E26219C12721ABFF9F8FB /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		E772FAAA75E0FAE0F02ADB49 /* DSHMobile */ = {
+			isa = PBXGroup;
+			children = (
+				F3A746D929609E83BB38C37B /* App */,
+				07E0888CA950FE2CBD16E05F /* Models */,
+				535C12932E10189900CEB8D2 /* Services */,
+				7A0E1BC385244D0835210F99 /* Web */,
+				CEC18C4E2B1ABD30638456A2 /* Views */,
+				BB3B8372D5BA7B59E67D4DD9 /* Resources */,
+			);
+			path = DSHMobile;
+			sourceTree = "<group>";
+		};
+		F3A746D929609E83BB38C37B /* App */ = {
+			isa = PBXGroup;
+			children = (
+				17C122673716B478E52682D6 /* AppDelegate.swift */,
+				DD5F803E2B8A4CD0E6ACB316 /* DSHMobileApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		07E0888CA950FE2CBD16E05F /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				F6320BB5B4EC5373172A2147 /* GatewayProtocol.swift */,
+				57F0F7B63692906EA28BB463 /* ModelSupport.swift */,
+				599497CAF0553894B7461069 /* PairedDevice.swift */,
+				0CCB151540CBED19AA3AA0A6 /* PairingLink.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		535C12932E10189900CEB8D2 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				886290EB641E4D9A94AC2D5B /* DeviceStore.swift */,
+				2A15B0DA39F01B4FFB09C3B5 /* GatewayClient.swift */,
+				92FBF8F4516A0AC627197D03 /* KeychainStore.swift */,
+				70C21EE57A9733F7329D1C04 /* LANDiscovery.swift */,
+				14D60719B6406E80601D2E8F /* NotificationManager.swift */,
+				F31C710E458FDBDCD9D6DDA0 /* NotificationRouter.swift */,
+				846704BF5EAC244FEAE80E07 /* PairingService.swift */,
+				4B51C6769C798101617DCE73 /* PlatformCompatibility.swift */,
+				71E3E2885A3B3FAC8A5FDBB5 /* SessionRenewer.swift */,
+				B7F8460CFE2929A796E7BBA2 /* TLSVerifier.swift */,
+				5472A07902502B478BBC4D77 /* UIKitHelpers.swift */,
+				292F22BA5C605557ACA550A1 /* WebCookieBridge.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		7A0E1BC385244D0835210F99 /* Web */ = {
+			isa = PBXGroup;
+			children = (
+				69C1DEBD0E8D3CF188F7DDA3 /* DSHWebController.swift */,
+				5EF088A7AF1203FB3D757337 /* DSHWebView.swift */,
+				74BEB90F09A541496E7075B6 /* NativePickers.swift */,
+				C6A529AB18F14346FEB6352E /* NativeWebSocketBridge.swift */,
+			);
+			path = Web;
+			sourceTree = "<group>";
+		};
+		CEC18C4E2B1ABD30638456A2 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				A44533C74C8E98AFAECADC7B /* AddDeviceView.swift */,
+				9A7C4618894B8F4E5FCAF6C2 /* DeviceCardView.swift */,
+				D019F79DC405BE33E06B81B5 /* DeviceListView.swift */,
+				76608058A410B0215EF25B66 /* PairingConfirmView.swift */,
+				7E3CEB73AAE5C824142009B6 /* QRScannerView.swift */,
+				2C01BEE71DBE337B81B273DA /* RootView.swift */,
+				240DC518C27AB3C0591EED74 /* SettingsView.swift */,
+				578EC2AF809C2A780FDB7F98 /* Theme.swift */,
+				8D965E6F96A6E07A66B358C1 /* WebScreen.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		BB3B8372D5BA7B59E67D4DD9 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				D17D6A8931FB205EC1950965 /* Info.plist */,
+				378D8B6A7EAC568F77476DAB /* bridge.js */,
+				DB066DF11DFA4BA0B47294C2 /* websocket-shim.js */,
+				004A1484683F0B0C352B731F /* Assets.xcassets */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		AA0E26219C12721ABFF9F8FB /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				8FB799B4FF35DC16AA96ADCC /* DSHMobile.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		B3587EB845E5B0FEC8856B17 /* DSHMobile */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 70E3C76CC1035D336D01C813 /* Build configuration list for PBXNativeTarget "DSHMobile" */;
+			buildPhases = (
+				EC9A7D47D5BDA68ECAAD90C4 /* Sources */,
+				7762CE84E2E59A4EBF229F63 /* Frameworks */,
+				148426F2A995E4EC5669D4D1 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = DSHMobile;
+			productName = DSHMobile;
+			productReference = 8FB799B4FF35DC16AA96ADCC /* DSHMobile.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		3E6E4E1098BDC6D5925D78CC /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1500;
+				LastUpgradeCheck = 1500;
+				TargetAttributes = {
+					B3587EB845E5B0FEC8856B17 = {
+						CreatedOnToolsVersion = 15.0;
+					};
+				};
+			};
+			buildConfigurationList = C07154E7927B5CF6A3751462 /* Build configuration list for PBXProject "DSHMobile" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+				"zh-Hans",
+			);
+			mainGroup = E49F9358C7DE1C27E994CE1B;
+			productRefGroup = AA0E26219C12721ABFF9F8FB /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				B3587EB845E5B0FEC8856B17 /* DSHMobile */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		148426F2A995E4EC5669D4D1 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6B0F57ADDA3D23D9B1443FD3 /* bridge.js in Resources */,
+				5B0B1B7D9ABBBF06BF4972D6 /* websocket-shim.js in Resources */,
+				B442285392236BE80533E31D /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		EC9A7D47D5BDA68ECAAD90C4 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AC393890DECDC99D11979FB1 /* AppDelegate.swift in Sources */,
+				3BF06D2CB898D1CD7DA876C7 /* DSHMobileApp.swift in Sources */,
+				72EA0DB82AE70FC5D0FBA303 /* GatewayProtocol.swift in Sources */,
+				08D0C3183B69F36550A9F874 /* ModelSupport.swift in Sources */,
+				4077F64B276B44C4C15B8F93 /* PairedDevice.swift in Sources */,
+				61961018C86458D82CE0A335 /* PairingLink.swift in Sources */,
+				44A3ECB25DFEC99439571869 /* DeviceStore.swift in Sources */,
+				EE42C3B023B344F49A3A576A /* GatewayClient.swift in Sources */,
+				41298DC99DD9E8E7ABEE3E41 /* KeychainStore.swift in Sources */,
+				EE8CE17D5A4B449AB94E6AAD /* LANDiscovery.swift in Sources */,
+				2415D9AB64DCAF2DCC419C51 /* NotificationManager.swift in Sources */,
+				C91036ED81B6DAC62E3C4780 /* NotificationRouter.swift in Sources */,
+				93CD0BCDFFB1B31F9740A13F /* PairingService.swift in Sources */,
+				EE1D943E3F75FAED1DCC2D56 /* PlatformCompatibility.swift in Sources */,
+				FECD2F7D11F80499AD0DD6E9 /* SessionRenewer.swift in Sources */,
+				7FF6916FB0C191795909284C /* TLSVerifier.swift in Sources */,
+				B30EBF3DA61ED6E28A3A3AEE /* UIKitHelpers.swift in Sources */,
+				5F459082D368226F890C25D4 /* WebCookieBridge.swift in Sources */,
+				394D849187E15C67A6869A7D /* DSHWebController.swift in Sources */,
+				0CEC4CFC2057D37DBEDAF9BE /* DSHWebView.swift in Sources */,
+				4CF45CF8BCDD956BF09E7909 /* NativePickers.swift in Sources */,
+				A92FC21A35932CD99A14711B /* NativeWebSocketBridge.swift in Sources */,
+				8DB8DBF4FB1F2ABFE6EF3F54 /* AddDeviceView.swift in Sources */,
+				377AFF4EC52839FFAAB874E8 /* DeviceCardView.swift in Sources */,
+				748B9A90AF1EC0048FC78BA2 /* DeviceListView.swift in Sources */,
+				1330E10C5D5FDF9D1F890DE5 /* PairingConfirmView.swift in Sources */,
+				B03EADEF867AA3B71EBEE60D /* QRScannerView.swift in Sources */,
+				026C33B68E985BB11C1020A9 /* RootView.swift in Sources */,
+				A5A29A962759014B21C09562 /* SettingsView.swift in Sources */,
+				2D4F42B9B111BB811B1500A1 /* Theme.swift in Sources */,
+				2129360A495BFD2A166A56AC /* WebScreen.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		94D03C8E67DC69D9F30E7C1C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				COPY_PHASE_STRIP = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MTL_FAST_MATH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		65A177E0566224DE69D5BA2A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				COPY_PHASE_STRIP = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MTL_FAST_MATH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		6434540BD5F5AAFAC8889529 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 3;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = DSHMobile/Resources/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.2.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.yg.dshmobile;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_STRICT_CONCURRENCY = minimal;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		E4AAB22A20240EC9E163BF0F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 3;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = DSHMobile/Resources/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.2.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.yg.dshmobile;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_STRICT_CONCURRENCY = minimal;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		C07154E7927B5CF6A3751462 /* Build configuration list for PBXProject "DSHMobile" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				94D03C8E67DC69D9F30E7C1C /* Debug */,
+				65A177E0566224DE69D5BA2A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		70E3C76CC1035D336D01C813 /* Build configuration list for PBXNativeTarget "DSHMobile" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6434540BD5F5AAFAC8889529 /* Debug */,
+				E4AAB22A20240EC9E163BF0F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 3E6E4E1098BDC6D5925D78CC /* Project object */;
+}
