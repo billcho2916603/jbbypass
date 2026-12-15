@@ -6,12 +6,14 @@
 
 ## 已构建产物（GitHub Actions）
 
-- **最新发布页（v1.2.0）**：<https://github.com/billcho2916603/jbbypass/releases/tag/dsh-ios-v1.2.0>
-- **直接下载未签名 IPA**：<https://github.com/billcho2916603/jbbypass/releases/download/dsh-ios-v1.2.0/DSHMobile-unsigned.ipa>
-- **成功构建记录**：[Build DSH iOS unsigned IPA #49333307117](https://github.com/billcho2916603/jbbypass/actions/runs/49333307117)（macos-26-intel / Xcode 26.5 / iOS SDK 26.5，arm64，最低 iOS 16.0）
-- **IPA 信息**：1,494,139 字节；版本 `1.2.0 (3)`；SHA-256 `ea92e4151fdfc0bfb3681708617f05a648cce2c393ecdfc652cb96a53a66146c`
+- **最新发布页（v1.3.0）**：<https://github.com/billcho2916603/jbbypass/releases/tag/dsh-ios-v1.3.0>
+- **直接下载未签名 IPA**：<https://github.com/billcho2916603/jbbypass/releases/download/dsh-ios-v1.3.0/DSHMobile-unsigned.ipa>
+- **成功构建记录**：[Build DSH iOS unsigned IPA #49549077853](https://github.com/billcho2916603/jbbypass/actions/runs/49549077853)（macos-26-intel / Xcode 26.5 / iOS SDK 26.5，arm64，最低 iOS 16.0）
+- **IPA 信息**：1,498,108 字节；版本 `1.3.0 (4)`；SHA-256 `2eb0b2520c7c78b8d6c32da497de235c78a66a557eafbca1a534b6a2681a0e12`
 - **仓库位置**：`dsh-ios/`；自动构建工作流位于仓库根目录 `.github/workflows/build-dsh-ios.yml`
-- **旧版本**：<https://github.com/billcho2916603/jbbypass/releases/tag/dsh-ios-v1.1.0>（v1.1.0 只显示系统版本提示；v1.2.0 才通过兼容代理真正兼容旧 iOS）
+- **旧版本**：<https://github.com/billcho2916603/jbbypass/releases/tag/dsh-ios-v1.2.0>（旧 iOS 兼容代理 + URL/CSRF/WebSocket 修复）；<https://github.com/billcho2916603/jbbypass/releases/tag/dsh-ios-v1.1.0>（只显示系统版本提示）
+
+> **v1.3.0 新增：输入框键盘卡顿修复**。键盘弹出时不再由 SwiftUI 缩小、重排整个 WKWebView：原生层监听 `keyboardWillChangeFrame`，按“键盘遮挡高度 / WebView 高度”的比例把可见 CSS 高度传给 `bridge.js`，将 DSH 移动外壳（`.dshm-shell`）固定在键盘上方；收起键盘后恢复。按比例换算适配页面缩放（80–125%）、屏幕旋转和键盘改尺寸，避免 iOS 16.1 旧 WebKit 在键盘切换时反复整页布局。该修复在 App 原生层与注入脚本中，电脑端兼容代理无需改动。
 
 > **v1.2.0 新增：旧 iOS 兼容模式**。在电脑端运行 `dsh-ios/compat-proxy` 后，iOS 16.0–16.3（例如为保留 TrollStore 而停在 16.1）的 WebKit 也能解析 DSH 前端脚本。App 在 iOS < 16.4 时自动探测 3444 端口兼容代理，并把已配对设备从 3443 自动切到 3444（Keychain 令牌与 CA 不变）。DSH 网页原生要求 iOS 16.4+ 的问题由电脑端代理解决。
 
@@ -35,6 +37,7 @@
   - 标准 JS 对话框、同源下载（分享面板）、麦克风/摄像头授权、外链处理；
   - 原生底部工具栏：切换设备、历史后退、刷新、页面缩放（80–125%）、刷新登录会话、清除站点数据并重载。
 - **原生 JS Bridge**（`window.__DSH_MOBILE_NATIVE__`）：文件选择、拍照、分享、剪贴板、本地通知、打开通知设置、切换电脑、页面缩放、会话续期；文件上限 8 MiB，回复上限 12 MiB，入站消息上限 1 MiB。
+- **输入框键盘适配**（v1.3.0）：原生层上报键盘实际遮挡高度，页面按视口比例把 DSH 移动外壳固定在键盘上方；键盘显示期间不改变 WKWebView 尺寸，减少旧 WebKit 上唤起输入法时的整页重排卡顿。
 - **原生 WebSocket 桥接**：WKWebView 不会把 WebSocket 的 TLS 挑战交给 `WKNavigationDelegate`，因此主框架的 `WebSocket` 由 `websocket-shim.js` 转到 `URLSessionWebSocketTask`，复用同一私有 CA 固定、精确 Origin 与会话 Cookie，支持文本/二进制帧与断线重连。
 - **本地通知**：任务完成时由页面通过 Bridge 触发本地通知，点击可带 `/?dsh-session=...` 回到对应会话（不含 Android 式后台常驻服务）。
 - **多设备**：保留多台电脑/多个入口，可重命名、检测连通性、清除单机站点数据、删除；支持启动时直接进入最近使用的电脑。
@@ -66,7 +69,7 @@ dsh-ios/
 
 - iOS / iPadOS **16.0+**
   - DSH 网页界面原生需要 **iOS / iPadOS 16.4+** 的 WebKit；
-  - iOS 16.0–16.3（例如为 TrollStore 停在 16.1）使用 App v1.2.0 的**电脑端兼容代理模式**，见下文与 [compat-proxy/README.md](compat-proxy/README.md)。
+  - iOS 16.0–16.3（例如为 TrollStore 停在 16.1）使用 App v1.2.0+ 的**电脑端兼容代理模式**，见下文与 [compat-proxy/README.md](compat-proxy/README.md)。
 - 构建：macOS + **Xcode 15 或更新**（CI 使用 `macos-26-intel`；macOS runner 紧张时也可换成可用的 macOS 标签）
 - 电脑端：运行 DeepSeek Harness，并安装/启用 `dsh-mobile` 插件（提供 `native-pair/native-renew/native-probe` 的版本；已在 **0.8.11** 上实测）
 - 可用通道：
@@ -81,7 +84,7 @@ DSH 从 dsh-mobile 0.8.x 起的前端脚本包含两类需要 Safari 16.4 才能
 1. 在电脑上运行 [compat-proxy/proxy.cjs](compat-proxy/proxy.cjs)（Node 20+，默认监听 `https://0.0.0.0:3444`）。它使用 DSH 移动网关现有 TLS 证书，因此手机端 CA 固定仍然有效。
 2. 代理用 `esbuild`（`safari16.0` 目标）降级静态块，并把后行断言正则替换为运行时兼容包装 `__dshCompatRegExp`（`compat-regexp.js`，覆盖 DSH 中实际出现的全部四种模式）。
 3. 代理改写 `Host`/`Origin`/`Referer` 和响应中的网关地址，WebSocket 原始隧道透传同样改写 Origin；同源 `POST /api/*` 缺少 `x-dsh-mobile-csrf` 时由代理从 Cookie 补齐（修复旧 WebKit 下新建会话/保存设置 403）。
-4. **App v1.2.0** 在 iOS < 16.4 时会自动探测 `https://电脑:3444/__dsh_compat_proxy__/health`：探测成功后，已配对设备的端口从 3443 自动切到 3444（令牌、CA 不变）；新配对也会自动走 3444。探测失败时显示「需要电脑端兼容代理」并可点「重新检测」。iOS 16.4+ 继续直连 3443。
+4. **App v1.2.0 及更新版本** 在 iOS < 16.4 时会自动探测 `https://电脑:3444/__dsh_compat_proxy__/health`：探测成功后，已配对设备的端口从 3443 自动切到 3444（令牌、CA 不变）；新配对也会自动走 3444。探测失败时显示「需要电脑端兼容代理」并可点「重新检测」。iOS 16.4+ 继续直连 3443。
 
 Windows 快速启动/自动启动与防火墙、详细原理与验证记录见 [compat-proxy/README.md](compat-proxy/README.md)。
 
