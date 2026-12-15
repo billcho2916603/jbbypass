@@ -94,6 +94,8 @@ final class DSHWebCoordinator: NSObject, WKScriptMessageHandler, WKNavigationDel
     private var loginRecoveryCount = 0
     private var interactiveBusy = false
     private var keyboardVisible = false
+    private var keyboardOverlapPoints: CGFloat = 0
+    private var keyboardWebViewHeightPoints: CGFloat = 1
     private var cancelledRequests: Set<String> = []
     private var lastLoadPath: String?
     private var toastToken = UUID()
@@ -201,18 +203,52 @@ final class DSHWebCoordinator: NSObject, WKScriptMessageHandler, WKNavigationDel
 
     private func installKeyboardObservers() {
         let center = NotificationCenter.default
-        keyboardObservers.append(center.addObserver(forName: UIResponder.keyboardWillShowNotification, object: nil, queue: .main) { [weak self] _ in
-            Task { @MainActor in
-                self?.keyboardVisible = true
-                self?.sendKeyboardState()
-            }
+        keyboardObservers.append(center.addObserver(forName: UIResponder.keyboardWillChangeFrameNotification, object: nil, queue: .main) { [weak self] note in
+            let frame = (note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? NSValue)?.cgRectValue
+            Task { @MainActor in self?.applyKeyboardFrame(frame) }
         })
         keyboardObservers.append(center.addObserver(forName: UIResponder.keyboardWillHideNotification, object: nil, queue: .main) { [weak self] _ in
-            Task { @MainActor in
-                self?.keyboardVisible = false
-                self?.sendKeyboardState()
-            }
+            Task { @MainActor in self?.applyKeyboardFrame(nil) }
         })
+    }
+
+    /// Keeps the web page above the software keyboard without resizing the WKWebView.
+    /// Resizing a WKWebView from a SwiftUI keyboard safe-area change re-runs layout for the
+    /// whole page and makes the composer slow on older WebKit; the page instead receives
+    /// the covered height in CSS pixels and pins its mobile shell above the keyboard.
+    @MainActor
+    private func applyKeyboardFrame(_ screenFrame: CGRect?) {
+        guard let webView, let window = webView.window else {
+            keyboardOverlapPoints = 0
+            return
+        }
+        var overlap: CGFloat = 0
+        let webFrame = webView.convert(webView.bounds, to: nil)
+        if let screenFrame {
+            let keyboardFrame = window.convert(screenFrame, from: nil)
+            let intersection = webFrame.intersection(keyboardFrame)
+            if !intersection.isNull && !intersection.isEmpty {
+                overlap = max(0, min(intersection.height, webFrame.height))
+            }
+        }
+        keyboardOverlapPoints = overlap
+        keyboardWebViewHeightPoints = max(1, webFrame.height)
+        let visible = overlap > 1
+        if keyboardVisible != visible {
+            keyboardVisible = visible
+            sendKeyboardState()
+        }
+        applyKeyboardViewportToPage()
+    }
+
+    @MainActor
+    private func applyKeyboardViewportToPage() {
+        guard let webView else { return }
+        let overlap = String(format: "%.2f", locale: Locale(identifier: "en_US_POSIX"), keyboardOverlapPoints)
+        let viewHeight = String(format: "%.2f", locale: Locale(identifier: "en_US_POSIX"), keyboardWebViewHeightPoints)
+        let visible = keyboardOverlapPoints > 1 ? "true" : "false"
+        let script = "window.__DSH_IOS_SET_KEYBOARD_VIEWPORT__ && window.__DSH_IOS_SET_KEYBOARD_VIEWPORT__(\(overlap), \(viewHeight), \(visible));"
+        webView.evaluateJavaScript(script, completionHandler: nil)
     }
 
     private func start() {
@@ -978,6 +1014,7 @@ final class DSHWebCoordinator: NSObject, WKScriptMessageHandler, WKNavigationDel
         controller.errorMessage = nil
         controller.canGoBack = webView.canGoBack
         scheduleBackgroundRefresh()
+        applyKeyboardViewportToPage()
     }
 
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {

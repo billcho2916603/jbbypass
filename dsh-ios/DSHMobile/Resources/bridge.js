@@ -231,5 +231,63 @@
   window.__DSH_MOBILE_SCROLL_SYNC__ = {
     dispose: () => document.removeEventListener('scroll', onPageScroll, { capture: true })
   };
+  // Keyboard viewport fitting for the native iOS shell. Safari/WKWebView does not shrink
+  // the layout viewport for the software keyboard, so the native side reports how much of
+  // the viewport the keyboard covers. Pin the DSH mobile shell to the remaining height so
+  // the composer sits above the keyboard without resizing the WKWebView itself.
+  const IOS_KEYBOARD_CLASS = 'dsh-ios-keyboard-open';
+  let iosKeyboardStyle = null;
+  const ensureIosKeyboardStyle = () => {
+    if (iosKeyboardStyle || !document.head) return;
+    iosKeyboardStyle = document.createElement('style');
+    iosKeyboardStyle.id = 'dsh-ios-keyboard-viewport-style';
+    iosKeyboardStyle.textContent = [
+      'html.' + IOS_KEYBOARD_CLASS + '{height:var(--dsh-ios-keyboard-height,100%)!important;overflow:hidden!important}',
+      'html.' + IOS_KEYBOARD_CLASS + ' body{height:100%!important;overflow:hidden!important}',
+      'html.' + IOS_KEYBOARD_CLASS + ' #root{height:100%!important;overflow:hidden!important}',
+      'html.' + IOS_KEYBOARD_CLASS + ' .dshm-shell{height:100%!important;min-height:0!important}'
+    ].join('');
+    document.head.appendChild(iosKeyboardStyle);
+  };
+  const clearIosKeyboardViewport = () => {
+    const root = document.documentElement;
+    if (!root) return;
+    root.classList.remove(IOS_KEYBOARD_CLASS);
+    root.style.removeProperty('--dsh-ios-keyboard-height');
+  };
+  let lastIosKeyboard = null;
+  const applyIosKeyboardViewport = (overlapPoints, viewHeightPoints, visible) => {
+    const root = document.documentElement;
+    if (!root) return false;
+    const overlap = Number(overlapPoints);
+    const viewHeight = Number(viewHeightPoints);
+    const innerHeight = window.innerHeight || root.clientHeight || 0;
+    const fraction = Number.isFinite(overlap) && Number.isFinite(viewHeight) && viewHeight > 0
+      ? Math.max(0, Math.min(1, overlap / viewHeight))
+      : 0;
+    const overlapCss = Math.max(0, Math.min(innerHeight, innerHeight * fraction));
+    const height = Math.floor(innerHeight - overlapCss);
+    const shell = document.querySelector('.dshm-shell');
+    if (visible !== true || overlapCss <= 1 || height < 240 || !shell) {
+      clearIosKeyboardViewport();
+      return false;
+    }
+    ensureIosKeyboardStyle();
+    root.style.setProperty('--dsh-ios-keyboard-height', height + 'px');
+    root.classList.add(IOS_KEYBOARD_CLASS);
+    if (window.scrollY !== 0 || window.scrollX !== 0) {
+      try { window.scrollTo(0, 0); } catch (_) {}
+    }
+    return true;
+  };
+  window.__DSH_IOS_SET_KEYBOARD_VIEWPORT__ = (overlapPoints, viewHeightPoints, visible) => {
+    lastIosKeyboard = { overlap: overlapPoints, viewHeight: viewHeightPoints, visible: visible };
+    return applyIosKeyboardViewport(overlapPoints, viewHeightPoints, visible);
+  };
+  window.addEventListener('resize', () => {
+    if (lastIosKeyboard) {
+      applyIosKeyboardViewport(lastIosKeyboard.overlap, lastIosKeyboard.viewHeight, lastIosKeyboard.visible);
+    }
+  }, { passive: true });
   scheduleChromeSync();
 })();
