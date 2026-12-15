@@ -82,7 +82,10 @@ final class GatewayURLSessionDelegate: NSObject, URLSessionDelegate, URLSessionT
 enum GatewayClient {
     private static let jsonLimit = 64 * 1024
     private static let caLimit = 16 * 1024
-    private static let userAgent = "DSHMobile-iOS/1.0 (iPhone; iOS)"
+    private static let userAgent: String = {
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0"
+        return "DSHMobile-iOS/\(version) (iPhone; iOS)"
+    }()
 
     // MARK: - Pairing CA discovery
 

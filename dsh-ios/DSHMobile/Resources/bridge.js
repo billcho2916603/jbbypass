@@ -231,31 +231,27 @@
   window.__DSH_MOBILE_SCROLL_SYNC__ = {
     dispose: () => document.removeEventListener('scroll', onPageScroll, { capture: true })
   };
-  // Keyboard viewport fitting for the native iOS shell. Safari/WKWebView does not shrink
-  // the layout viewport for the software keyboard, so the native side reports how much of
-  // the viewport the keyboard covers. Pin the DSH mobile shell to the remaining height so
-  // the composer sits above the keyboard without resizing the WKWebView itself.
-  const IOS_KEYBOARD_CLASS = 'dsh-ios-keyboard-open';
-  let iosKeyboardStyle = null;
-  const ensureIosKeyboardStyle = () => {
-    if (iosKeyboardStyle || !document.head) return;
-    iosKeyboardStyle = document.createElement('style');
-    iosKeyboardStyle.id = 'dsh-ios-keyboard-viewport-style';
-    iosKeyboardStyle.textContent = [
-      'html.' + IOS_KEYBOARD_CLASS + '{height:var(--dsh-ios-keyboard-height,100%)!important;overflow:hidden!important}',
-      'html.' + IOS_KEYBOARD_CLASS + ' body{height:100%!important;overflow:hidden!important}',
-      'html.' + IOS_KEYBOARD_CLASS + ' #root{height:100%!important;overflow:hidden!important}',
-      'html.' + IOS_KEYBOARD_CLASS + ' .dshm-shell{height:100%!important;min-height:0!important}'
-    ].join('');
-    document.head.appendChild(iosKeyboardStyle);
+  // Native keyboard fitting: keep the DSH mobile shell above the software keyboard.
+  // Only the shell gets an inline height (no root custom properties), and the native side
+  // applies it after the keyboard animation has settled, so focus/keyboard presentation
+  // does not trigger a full-document restyle or a concurrent page relayout.
+  const IOS_HIDDEN_SPRITE_STYLE_ID = 'dsh-ios-focus-walk-style';
+  const hideHiddenIconSprite = () => {
+    if (document.getElementById(IOS_HIDDEN_SPRITE_STYLE_ID) || !document.head) return;
+    const style = document.createElement('style');
+    style.id = IOS_HIDDEN_SPRITE_STYLE_ID;
+    style.textContent = 'svg[data-dsh-icon-sprite]{display:none!important}';
+    document.head.appendChild(style);
   };
-  const clearIosKeyboardViewport = () => {
-    const root = document.documentElement;
-    if (!root) return;
-    root.classList.remove(IOS_KEYBOARD_CLASS);
-    root.style.removeProperty('--dsh-ios-keyboard-height');
-  };
+  let iosKeyboardShell = null;
   let lastIosKeyboard = null;
+  const clearIosKeyboardViewport = () => {
+    if (iosKeyboardShell) {
+      iosKeyboardShell.style.removeProperty('height');
+      iosKeyboardShell.style.removeProperty('min-height');
+    }
+    iosKeyboardShell = null;
+  };
   const applyIosKeyboardViewport = (overlapPoints, viewHeightPoints, visible) => {
     const root = document.documentElement;
     if (!root) return false;
@@ -265,16 +261,20 @@
     const fraction = Number.isFinite(overlap) && Number.isFinite(viewHeight) && viewHeight > 0
       ? Math.max(0, Math.min(1, overlap / viewHeight))
       : 0;
-    const overlapCss = Math.max(0, Math.min(innerHeight, innerHeight * fraction));
-    const height = Math.floor(innerHeight - overlapCss);
+    const height = Math.floor(innerHeight * (1 - fraction));
     const shell = document.querySelector('.dshm-shell');
-    if (visible !== true || overlapCss <= 1 || height < 240 || !shell) {
+    if (visible !== true || fraction <= 0.001 || height < 240 || !shell) {
       clearIosKeyboardViewport();
       return false;
     }
-    ensureIosKeyboardStyle();
-    root.style.setProperty('--dsh-ios-keyboard-height', height + 'px');
-    root.classList.add(IOS_KEYBOARD_CLASS);
+    hideHiddenIconSprite();
+    if (iosKeyboardShell && iosKeyboardShell !== shell) {
+      iosKeyboardShell.style.removeProperty('height');
+      iosKeyboardShell.style.removeProperty('min-height');
+    }
+    iosKeyboardShell = shell;
+    shell.style.setProperty('height', height + 'px', 'important');
+    shell.style.setProperty('min-height', '0', 'important');
     if (window.scrollY !== 0 || window.scrollX !== 0) {
       try { window.scrollTo(0, 0); } catch (_) {}
     }
@@ -289,5 +289,6 @@
       applyIosKeyboardViewport(lastIosKeyboard.overlap, lastIosKeyboard.viewHeight, lastIosKeyboard.visible);
     }
   }, { passive: true });
+  hideHiddenIconSprite();
   scheduleChromeSync();
 })();

@@ -49,7 +49,8 @@ final class NativeWebSocketBridge: NSObject, URLSessionWebSocketDelegate {
         request.cachePolicy = .reloadIgnoringLocalCacheData
         request.setValue(target.origin, forHTTPHeaderField: "Origin")
         request.setValue(cookieHeader, forHTTPHeaderField: "Cookie")
-        request.setValue("DSHMobile-iOS/1.0 (WebSocket)", forHTTPHeaderField: "User-Agent")
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0"
+        request.setValue("DSHMobile-iOS/\(version) (WebSocket)", forHTTPHeaderField: "User-Agent")
         request.setValue("no-store", forHTTPHeaderField: "Cache-Control")
 
         let task = makeSession().webSocketTask(with: request)

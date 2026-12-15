@@ -96,6 +96,8 @@ final class DSHWebCoordinator: NSObject, WKScriptMessageHandler, WKNavigationDel
     private var keyboardVisible = false
     private var keyboardOverlapPoints: CGFloat = 0
     private var keyboardWebViewHeightPoints: CGFloat = 1
+    private var pendingKeyboardMetrics: (overlap: CGFloat, height: CGFloat)?
+    private var keyboardApplyGeneration = 0
     private var cancelledRequests: Set<String> = []
     private var lastLoadPath: String?
     private var toastToken = UUID()
@@ -205,25 +207,26 @@ final class DSHWebCoordinator: NSObject, WKScriptMessageHandler, WKNavigationDel
         let center = NotificationCenter.default
         keyboardObservers.append(center.addObserver(forName: UIResponder.keyboardWillChangeFrameNotification, object: nil, queue: .main) { [weak self] note in
             let frame = (note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? NSValue)?.cgRectValue
-            Task { @MainActor in self?.applyKeyboardFrame(frame) }
+            Task { @MainActor in self?.keyboardWillChangeFrame(frame) }
+        })
+        keyboardObservers.append(center.addObserver(forName: UIResponder.keyboardDidChangeFrameNotification, object: nil, queue: .main) { [weak self] note in
+            let frame = (note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? NSValue)?.cgRectValue
+            Task { @MainActor in self?.keyboardDidChangeFrame(frame) }
         })
         keyboardObservers.append(center.addObserver(forName: UIResponder.keyboardWillHideNotification, object: nil, queue: .main) { [weak self] _ in
-            Task { @MainActor in self?.applyKeyboardFrame(nil) }
+            Task { @MainActor in self?.keyboardWillHide() }
         })
     }
 
-    /// Keeps the web page above the software keyboard without resizing the WKWebView.
-    /// Resizing a WKWebView from a SwiftUI keyboard safe-area change re-runs layout for the
-    /// whole page and makes the composer slow on older WebKit; the page instead receives
-    /// the covered height in CSS pixels and pins its mobile shell above the keyboard.
-    @MainActor
-    private func applyKeyboardFrame(_ screenFrame: CGRect?) {
+    /// Returns how much of the WKWebView the software keyboard covers and the view's own
+    /// height, both in points. The JS side converts this to a CSS pixel height using the
+    /// ratio, which also works when the user changed WKWebView.pageZoom.
+    private func keyboardMetrics(for screenFrame: CGRect?) -> (overlap: CGFloat, height: CGFloat) {
         guard let webView, let window = webView.window else {
-            keyboardOverlapPoints = 0
-            return
+            return (0, max(1, webView?.bounds.height ?? 1))
         }
-        var overlap: CGFloat = 0
         let webFrame = webView.convert(webView.bounds, to: nil)
+        var overlap: CGFloat = 0
         if let screenFrame {
             let keyboardFrame = window.convert(screenFrame, from: nil)
             let intersection = webFrame.intersection(keyboardFrame)
@@ -231,13 +234,72 @@ final class DSHWebCoordinator: NSObject, WKScriptMessageHandler, WKNavigationDel
                 overlap = max(0, min(intersection.height, webFrame.height))
             }
         }
-        keyboardOverlapPoints = overlap
-        keyboardWebViewHeightPoints = max(1, webFrame.height)
-        let visible = overlap > 1
+        return (overlap, max(1, webFrame.height))
+    }
+
+    /// Track the keyboard immediately so the page's Enter behaviour stays correct, but defer
+    /// the page viewport change until the keyboard presentation animation has settled.
+    @MainActor
+    private func keyboardWillChangeFrame(_ frame: CGRect?) {
+        let metrics = keyboardMetrics(for: frame)
+        pendingKeyboardMetrics = metrics
+        let visible = metrics.overlap > 1
         if keyboardVisible != visible {
             keyboardVisible = visible
             sendKeyboardState()
         }
+        keyboardApplyGeneration += 1
+        let generation = keyboardApplyGeneration
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in
+            Task { @MainActor in
+                guard let self, self.keyboardApplyGeneration == generation, self.keyboardVisible else { return }
+                self.applyPendingKeyboardViewport()
+            }
+        }
+    }
+
+    @MainActor
+    private func keyboardDidChangeFrame(_ frame: CGRect?) {
+        let metrics = keyboardMetrics(for: frame)
+        pendingKeyboardMetrics = metrics
+        let visible = metrics.overlap > 1
+        if keyboardVisible != visible {
+            keyboardVisible = visible
+            sendKeyboardState()
+        }
+        if visible {
+            applyPendingKeyboardViewport()
+        } else {
+            keyboardApplyGeneration += 1
+            applyKeyboardViewport(overlap: 0, viewHeight: metrics.height)
+        }
+    }
+
+    @MainActor
+    private func keyboardWillHide() {
+        let metrics = keyboardMetrics(for: nil)
+        pendingKeyboardMetrics = nil
+        keyboardApplyGeneration += 1
+        if keyboardVisible {
+            keyboardVisible = false
+            sendKeyboardState()
+        }
+        applyKeyboardViewport(overlap: 0, viewHeight: metrics.height)
+    }
+
+    @MainActor
+    private func applyPendingKeyboardViewport() {
+        guard let metrics = pendingKeyboardMetrics else {
+            applyKeyboardViewport(overlap: 0, viewHeight: keyboardWebViewHeightPoints)
+            return
+        }
+        applyKeyboardViewport(overlap: metrics.overlap, viewHeight: metrics.height)
+    }
+
+    @MainActor
+    private func applyKeyboardViewport(overlap: CGFloat, viewHeight: CGFloat) {
+        keyboardOverlapPoints = max(0, overlap)
+        keyboardWebViewHeightPoints = max(1, viewHeight)
         applyKeyboardViewportToPage()
     }
 

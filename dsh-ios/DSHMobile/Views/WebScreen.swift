@@ -30,6 +30,10 @@ struct WebScreen: View {
         }
         .toolbar(.hidden, for: .navigationBar)
         .navigationBarBackButtonHidden(true)
+        // The web view stays full height while the software keyboard is visible. The native
+        // keyboard bridge reports the covered height to the page after the keyboard settles,
+        // so SwiftUI keyboard avoidance must not resize the WKWebView or the bottom toolbar.
+        .ignoresSafeArea(.keyboard, edges: .bottom)
         .onChange(of: scenePhase) { phase in
             if phase == .active {
                 controller.coordinator?.refreshSessionOnForeground()
@@ -221,10 +225,6 @@ struct WebScreen: View {
             bottomToolbar(device: device)
         }
         .background(Color.appBackground.ignoresSafeArea())
-        // The page fits itself above the keyboard from the native keyboard-frame bridge.
-        // Resizing the WKWebView with the SwiftUI keyboard safe area forces a full page
-        // layout on every keyboard transition and makes the composer lag on old WebKit.
-        .ignoresSafeArea(.keyboard, edges: .bottom)
         .confirmationDialog("清除站点数据并重新加载？", isPresented: $showClearConfirm, titleVisibility: .visible) {
             Button("清除并重新加载", role: .destructive) {
                 controller.clearSiteDataAndReload()
