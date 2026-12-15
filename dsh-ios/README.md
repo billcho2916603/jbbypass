@@ -12,6 +12,8 @@
 - **IPA 信息**：1,498,108 字节；版本 `1.3.0 (4)`；SHA-256 `2eb0b2520c7c78b8d6c32da497de235c78a66a557eafbca1a534b6a2681a0e12`
 - **仓库位置**：`dsh-ios/`；自动构建工作流位于仓库根目录 `.github/workflows/build-dsh-ios.yml`
 - **旧版本**：<https://github.com/billcho2916603/jbbypass/releases/tag/dsh-ios-v1.2.0>（旧 iOS 兼容代理 + URL/CSRF/WebSocket 修复）；<https://github.com/billcho2916603/jbbypass/releases/tag/dsh-ios-v1.1.0>（只显示系统版本提示）
+- **NAS 副本（home/DSH-iOS）**：`DSHMobile-v1.3.0-unsigned.ipa`（配套校验文件 `DSHMobile-v1.3.0-unsigned.ipa.sha256`）
+- **文件命名约定**：以后每次传入 NAS 的安装包统一命名为 `DSHMobile-v<版本>-unsigned.ipa`，校验文件同名加 `.sha256`；README 保持原名。
 
 > **v1.3.0 新增：输入框键盘卡顿修复**。键盘弹出时不再由 SwiftUI 缩小、重排整个 WKWebView：原生层监听 `keyboardWillChangeFrame`，按“键盘遮挡高度 / WebView 高度”的比例把可见 CSS 高度传给 `bridge.js`，将 DSH 移动外壳（`.dshm-shell`）固定在键盘上方；收起键盘后恢复。按比例换算适配页面缩放（80–125%）、屏幕旋转和键盘改尺寸，避免 iOS 16.1 旧 WebKit 在键盘切换时反复整页布局。该修复在 App 原生层与注入脚本中，电脑端兼容代理无需改动。
 
