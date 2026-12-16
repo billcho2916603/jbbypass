@@ -1,0 +1,46 @@
+name: Build WCProbe dylib
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'wcprobe/**'
+      - '.github/workflows/build-wcprobe.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install toolchain
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq clang lld git-lfs
+          clang --version
+          git lfs install
+
+      - name: Fetch iOS SDK
+        run: |
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/theos/sdks.git sdk
+          cd sdk
+          git sparse-checkout set iPhoneOS16.5.sdk
+          git lfs pull
+          du -sh iPhoneOS16.5.sdk
+
+      - name: Compile WCProbe.dylib
+        run: |
+          SDK="$PWD/sdk/iPhoneOS16.5.sdk"
+          clang++ -target arm64-apple-ios15.0 -isysroot "$SDK" \
+            -dynamiclib -O2 -Wall -fobjc-arc -std=c++17 \
+            -install_name @rpath/WCProbe.dylib \
+            -o WCProbe.dylib wcprobe/WCProbe.mm \
+            -framework Foundation -lc++ -fuse-ld=lld
+          file WCProbe.dylib
+          ls -lh WCProbe.dylib
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WCProbe-dylib
+          path: WCProbe.dylib
+          retention-days: 7
